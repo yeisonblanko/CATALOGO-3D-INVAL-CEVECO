@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CATÁLOGO 3D MUEBLES INVAL - CEVECO</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Firebase Compat SDK v10 -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            ceveco: {
+              dark: '#002659',
+              blue: '#003882',
+              light: '#0052cc',
+              green: '#059669',
+              accent: '#f59e0b',
+              orange: '#ea580c',
+              red: '#e11d48',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    #viewer-container canvas { display: block; width: 100% !important; height: 100% !important; outline: none; }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .dimension-label {
+      position: absolute;
+      background: rgba(0, 56, 130, 0.92);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.4);
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
+
+  <!-- HEADER CORPORATIVO CEVECO -->
+  <header class="bg-gradient-to-r from-ceveco-dark via-ceveco-blue to-ceveco-light text-white shadow-lg z-30 shrink-0">
+    <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+      <!-- Logo & Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="brand-logo-container" class="bg-white rounded-lg px-2.5 py-1 shadow-sm flex items-center justify-center shrink-0 h-10">
+          <!-- Default SVG Logo CEVECO -->
+          <svg id="default-logo-svg" viewBox="0 0 180 65" class="h-8 w-auto">
+            <polygon points="90,2 175,48 5,48" fill="#003882"/>
+            <text x="90" y="42" text-anchor="middle" fill="#e11d48" stroke="#ffffff" stroke-width="2" font-family="Arial Black, sans-serif" font-weight="900" font-size="30" letter-spacing="1">CEVECO</text>
+            <text x="90" y="60" text-anchor="middle" fill="#003882" font-family="Inter, sans-serif" font-style="italic" font-weight="700" font-size="11">Calidad de vida, siempre</text>
+          </svg>
+          <img id="custom-logo-img" src="" alt="Logo CEVECO" class="hidden h-8 w-auto object-contain" />
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">
+            CATÁLOGO 3D <span class="text-amber-300">MUEBLES INVAL</span>
+          </h1>
+          <p class="text-[11px] text-blue-100 hidden sm:block">Visualizador paramétrico interactivo • Escala real en cm</p>
+        </div>
+      </div>
+
+      <!-- Status & Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-sync-status" onclick="openFirebaseModal()" title="Configurar sincronización en la nube (Firebase)"
+          class="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 transition border border-white/20">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="sync-text" class="hidden md:inline">Modo Local</span>
+        </button>
+
+        <button onclick="openAdminModal()"
+          class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 shadow transition">
+          <i class="fa-solid fa-lock"></i>
+          <span class="hidden sm:inline">Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE (3-Column Responsive Layout) -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT SIDEBAR: CATÁLOGO DE REFERENCIAS -->
+    <aside class="w-full lg:w-80 xl:w-84 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col shrink-0 max-h-[30vh] lg:max-h-full z-20">
+      <!-- Search & Filter -->
+      <div class="p-3 border-b border-slate-100 space-y-2.5 bg-slate-50/70">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="search-input" type="text" placeholder="Buscar ref (ej. AM25423, TV, 4603)..."
+            class="w-full pl-8 pr-8 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-ceveco-light" />
+          <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+        <!-- Category Pills -->
+        <div id="category-filters" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+          <button data-cat="Todos" class="cat-btn active shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ceveco-blue text-white transition">Todos</button>
+          <button data-cat="Armarios y Closets" class="cat-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Closets</button>
+          <button data-cat="Mesas para TV" class="cat-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Mesas TV</button>
+          <button data-cat="Escritorios" class="cat-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Escritorios</button>
+          <button data-cat="Archivadores" class="cat-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">Archivadores</button>
+        </div>
+      </div>
+
+      <!-- Product List -->
+      <div id="product-list" class="flex-1 overflow-y-auto p-2.5 space-y-2">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Footer count -->
+      <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-100 text-[11px] text-slate-500 flex justify-between items-center">
+        <span id="catalog-count">9 referencias</span>
+        <span class="font-medium text-ceveco-blue">INVAL • MDP</span>
+      </div>
+    </aside>
+
+    <!-- CENTER: VISOR 3D INTERACTIVO -->
+    <main class="flex-1 relative bg-gradient-to-b from-slate-200 via-slate-100 to-slate-300 overflow-hidden min-h-[340px]">
+      <!-- Three.js Canvas Container -->
+      <div id="viewer-container" class="w-full h-full cursor-grab active:cursor-grabbing relative"></div>
+      <!-- Overlay 3D Dimension Labels -->
+      <div id="dimension-labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden hidden"></div>
+
+      <!-- Top Floating Info Badge -->
+      <div class="absolute top-3 left-3 glass-panel px-3 py-2 rounded-xl shadow-md border border-white/60 pointer-events-none max-w-[65%]">
+        <div class="flex items-center gap-2">
+          <span id="viewer-cat-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-ceveco-blue text-white">Categoría</span>
+          <span id="viewer-ref-badge" class="text-xs font-extrabold text-slate-800">REF</span>
+        </div>
+        <h2 id="viewer-title" class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5 truncate">Cargando mueble...</h2>
+      </div>
+
+      <!-- Top Right Quick Camera Buttons -->
+      <div class="absolute top-3 right-3 flex flex-col gap-1.5">
+        <div class="glass-panel p-1 rounded-xl shadow-md border border-white/60 flex flex-col gap-1">
+          <button onclick="setCameraView('front')" title="Vista Frontal" class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
+            <i class="fa-solid fa-square"></i> <span class="hidden sm:inline">Frontal</span>
+          </button>
+          <button onclick="setCameraView('side')" title="Vista Lateral" class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
+            <i class="fa-solid fa-rectangle-vertical"></i> <span class="hidden sm:inline">Lateral</span>
+          </button>
+          <button onclick="setCameraView('iso')" title="Vista 3D Perspectiva" class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
+            <i class="fa-solid fa-cube"></i> <span class="hidden sm:inline">Perspectiva</span>
+          </button>
+          <button onclick="setCameraView('top')" title="Vista Superior" class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
+            <i class="fa-solid fa-table-cells-large"></i> <span class="hidden sm:inline">Superior</span>
+          </button>
+          <button id="btn-autorotate" onclick="toggleAutoRotate()" title="Auto-rotar" class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate"></i> <span class="hidden sm:inline">Rotar</span>
+          </button>
+        </div>
+
+        <!-- Layer Controls & X-Ray -->
+        <div class="glass-panel p-1.5 rounded-xl shadow-md border border-white/60 flex flex-col gap-1 text-[10px] font-bold text-slate-700">
+          <div class="text-center uppercase tracking-wider text-slate-400 border-b border-slate-200 pb-0.5 mb-0.5">Capas 3D</div>
+          <label class="flex items-center gap-1.5 cursor-pointer hover:text-ceveco-blue">
+            <input type="checkbox" id="layer-doors" checked onchange="applyLayerVisibility()" class="accent-ceveco-blue" /> Puertas
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer hover:text-ceveco-blue">
+            <input type="checkbox" id="layer-drawers" checked onchange="applyLayerVisibility()" class="accent-ceveco-blue" /> Cajones
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer hover:text-ceveco-blue">
+            <input type="checkbox" id="layer-shelves" checked onchange="applyLayerVisibility()" class="accent-ceveco-blue" /> Entrepaños
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer hover:text-ceveco-blue">
+            <input type="checkbox" id="layer-rods" checked onchange="applyLayerVisibility()" class="accent-ceveco-blue" /> Tubos
+          </label>
+        </div>
+      </div>
+
+      <!-- Bottom Floating Interactive Controls Bar -->
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[96%] max-w-3xl glass-panel px-2.5 py-2 rounded-2xl shadow-lg border border-white/70 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+        <button id="btn-doors" onclick="toggleDoors()"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ceveco-blue hover:bg-ceveco-light text-white shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-door-open"></i> <span>Puertas</span>
+        </button>
+        <button id="btn-drawers" onclick="toggleDrawers()"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ceveco-orange hover:bg-orange-700 text-white shadow-sm transition flex items-center gap-1.5">
+          <i class="fa-solid fa-box-open"></i> <span>Cajones</span>
+        </button>
+        <button id="btn-xray" onclick="toggleXRay()"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-eye text-emerald-600"></i> <span>Rayos X</span>
+        </button>
+        <button id="btn-dimensions" onclick="toggleDimensions()"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-ruler-combined text-ceveco-blue"></i> <span>Cotas</span>
+        </button>
+        <button id="btn-human" onclick="toggleHumanScale()"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-person text-ceveco-blue"></i> <span>Escala 1.75m</span>
+        </button>
+
+        <div class="h-5 w-px bg-slate-300 hidden sm:block"></div>
+
+        <!-- Color Swatches in Viewer -->
+        <div class="flex items-center gap-1.5 pl-1" title="Acabado de melamina MDP">
+          <button onclick="setWoodFinish('roble')" class="finish-dot w-5 h-5 rounded-full border-2 border-ceveco-blue shadow-sm" style="background:#d9c4a9;" title="Roble Claro / Duna"></button>
+          <button onclick="setWoodFinish('nogal')" class="finish-dot w-5 h-5 rounded-full border border-slate-300 shadow-sm" style="background:#6e472b;" title="Nogal Oscuro"></button>
+          <button onclick="setWoodFinish('blanco')" class="finish-dot w-5 h-5 rounded-full border border-slate-300 shadow-sm" style="background:#f5f5f4;" title="Blanco Ártico"></button>
+          <button onclick="setWoodFinish('wengue')" class="finish-dot w-5 h-5 rounded-full border border-slate-300 shadow-sm" style="background:#3e3532;" title="Wengué / Ceniza"></button>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL: FICHA TÉCNICA & COTIZADOR -->
+    <aside class="w-full lg:w-80 xl:w-96 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 overflow-y-auto shrink-0 max-h-[38vh] lg:max-h-full z-20">
+      <div id="specs-panel" class="p-4 space-y-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- FOOTER DISCRETO -->
+  <footer class="bg-slate-900 text-slate-300 text-[11px] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0 border-t border-slate-800">
+    <span class="font-semibold text-white">CEVECO • Catálogo 3D Muebles INVAL</span>
+    <span class="text-amber-400 font-medium">Diseño y desarrollo: YEISON ALEJANDRO BLANCO AÑO 2027</span>
+  </footer>
+
+  <!-- MODAL: PANEL DE ADMINISTRACIÓN / PROPIETARIO -->
+  <div id="admin-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-ceveco-blue text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-amber-400"></i>
+          <h3 class="font-bold text-base">Panel de Administración — Catálogo 3D CEVECO</h3>
+        </div>
+        <button onclick="closeAdminModal()" class="text-white/80 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Top Tools: Logo, Export, Import, New -->
+        <div class="flex flex-wrap gap-2 items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="resetFormForNew()" class="px-3 py-1.5 bg-ceveco-blue hover:bg-ceveco-light text-white text-xs font-bold rounded-lg flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Nueva Referencia
+            </button>
+            <label class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-image text-ceveco-blue"></i> Subir Logo CEVECO
+              <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportCatalogJSON()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5">
+              <i class="fa-solid fa-download"></i> Exportar JSON
+            </button>
+            <label class="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-upload"></i> Importar JSON
+              <input type="file" accept=".json" class="hidden" onchange="importCatalogJSON(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Form: Add / Edit Furniture -->
+        <form id="furniture-form" onsubmit="saveFurniture(event)" class="bg-blue-50/50 border border-blue-100 rounded-xl p-4 space-y-3">
+          <h4 id="form-title" class="text-sm font-bold text-ceveco-blue flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square"></i> Agregar Nueva Referencia
+          </h4>
+          <input type="hidden" id="f-id" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Referencia *</label>
+              <input id="f-ref" required placeholder="Ej. AM31023" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre del Mueble *</label>
+              <input id="f-name" required placeholder="Ej. Armario 4 Puertas" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Categoría</label>
+              <select id="f-category" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg">
+                <option>Armarios y Closets</option>
+                <option>Mesas para TV</option>
+                <option>Escritorios</option>
+                <option>Archivadores</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Estructura 3D</label>
+              <select id="f-type" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg">
+                <option value="armario">Armario</option>
+                <option value="closet">Closet</option>
+                <option value="mesa_tv">Mesa para TV</option>
+                <option value="escritorio">Escritorio</option>
+                <option value="archivador">Archivador</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Precio Venta ($ COP)</label>
+              <input id="f-price" type="number" step="1000" value="0" placeholder="Ej. 899000" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Peso (kg)</label>
+              <input id="f-weight" type="number" step="0.1" value="25" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Alto (cm) *</label>
+              <input id="f-height" type="number" step="0.1" required value="200" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Ancho (cm) *</label>
+              <input id="f-width" type="number" step="0.1" required value="150" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Prof. (cm) *</label>
+              <input id="f-depth" type="number" step="0.1" required value="50" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">N° Puertas</label>
+              <input id="f-doors" type="number" min="0" max="8" value="2" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">N° Cajones</label>
+              <input id="f-drawers" type="number" min="0" max="8" value="2" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Descripción / Características</label>
+              <textarea id="f-desc" rows="2" placeholder="Material MDP melamínico, herrajes metálicos..." class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"></textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Imagen de Referencia (URL o archivo)</label>
+              <div class="flex gap-2">
+                <input id="f-image" placeholder="https://... o carga archivo" class="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
+                <label class="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold rounded-lg cursor-pointer shrink-0 flex items-center" title="Cargar imagen">
+                  <i class="fa-solid fa-folder-open"></i>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleProductImageUpload(event)" />
+                </label>
+              </div>
+              <img id="f-image-preview" src="" alt="Vista previa" class="hidden mt-2 h-16 w-auto rounded border border-slate-200 object-contain" />
+            </div>
+          </div>
+
+          <!-- Asistente Inteligente desde Imagen / Plantillas Rápidas -->
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-[11px] font-bold text-emerald-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Asistente Rápido para Crear desde Imagen
+              </span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="applyAssistantPreset('armario')" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-800 rounded hover:bg-emerald-100">Plantilla Armario</button>
+                <button type="button" onclick="applyAssistantPreset('closet')" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-800 rounded hover:bg-emerald-100">Plantilla Closet</button>
+                <button type="button" onclick="applyAssistantPreset('mesa_tv')" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-800 rounded hover:bg-emerald-100">Plantilla Mesa TV</button>
+                <button type="button" onclick="applyAssistantPreset('escritorio')" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-800 rounded hover:bg-emerald-100">Plantilla Escritorio</button>
+                <button type="button" onclick="applyAssistantPreset('archivador')" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-800 rounded hover:bg-emerald-100">Plantilla Archivador</button>
+              </div>
+            </div>
+            <p class="text-[10px] text-emerald-700">
+              Carga la foto o plano técnico arriba, selecciona una plantilla para autocompletar dimensiones base y ajústalas según las cotas de la imagen para generar el modelo 3D al instante.
+            </p>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="resetFormForNew()" class="px-4 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg hover:bg-slate-100">Limpiar</button>
+            <button type="submit" class="px-5 py-1.5 text-xs font-bold bg-ceveco-blue hover:bg-ceveco-light text-white rounded-lg shadow">Guardar Referencia</button>
+          </div>
+        </form>
+
+        <!-- Table of existing references -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Referencias Actuales en Catálogo</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-600 font-bold">
+                <tr>
+                  <th class="px-3 py-2">Ref</th>
+                  <th class="px-3 py-2">Nombre</th>
+                  <th class="px-3 py-2">Medidas (Al×An×Pr)</th>
+                  <th class="px-3 py-2">Categoría</th>
+                  <th class="px-3 py-2 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURACIÓN FIREBASE FIRESTORE -->
+  <div id="firebase-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="bg-ceveco-dark text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-cloud text-amber-400"></i>
+          <h3 class="font-bold text-sm">Sincronización en la Nube (Firebase Firestore)</h3>
+        </div>
+        <button onclick="closeFirebaseModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <p class="text-slate-600">
+          Conecta tu proyecto de Firebase para mantener el catálogo 3D actualizado en tiempo real en todos los dispositivos. Mientras tanto, el catálogo funciona en <strong>Modo Local</strong> con respaldo automático.
+        </p>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Colección en Firestore</label>
+          <input id="fb-collection" value="ceveco_catalogo_3d" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Pega tu objeto <code>firebaseConfig</code> (JSON)</label>
+          <textarea id="fb-config-input" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full px-3 py-2 font-mono text-[11px] bg-slate-50 border border-slate-300 rounded-lg"></textarea>
+        </div>
+        <div id="fb-status-msg" class="text-[11px] font-semibold text-slate-500">Estado actual: Modo Local (respaldo en navegador).</div>
+        <div class="flex justify-between pt-2">
+          <button onclick="disconnectFirebase()" class="px-3 py-1.5 text-rose-600 hover:bg-rose-50 font-semibold rounded-lg">Usar Modo Local</button>
+          <button onclick="connectFirebase()" class="px-4 py-1.5 bg-ceveco-blue hover:bg-ceveco-light text-white font-bold rounded-lg shadow">Conectar y Sincronizar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-msg">Listo</span>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. DATOS DE FÁBRICA DEL CATÁLOGO INVAL (Extraídos del PDF)
+     *************************************************************************/
+    const DEFAULT_CATALOG = [
+      {
+        id: 'tv-17719',
+        ref: '17719',
+        name: 'Mesa Para TV De 60" 17719',
+        category: 'Mesas para TV',
+        type: 'mesa_tv',
+        height: 65,
+        width: 140,
+        depth: 36,
+        weight: 28.0,
+        tvSize: '60"',
+        material: 'Madera aglomerada recubierta con melamina - MDP',
+        requiresAssembly: 'Sí',
+        doors: 2,
+        drawers: 0,
+        hasHandles: true,
+        hasWheels: false,
+        price: 499000,
+        description: 'Mesa para televisión con capacidad para TV 60". Contiene 2 puertas centrales con manijas plateadas, 2 nichos laterales amplios y nicho superior para organizar tus equipos de audio y video.',
+        notes: 'Imagen de referencia sujeta a disponibilidad en inventarios.',
+        capacities: [],
+        image: ''
+      },
+      {
+        id: 'tv-14619',
+        ref: '14619',
+        name: 'Mesa Para TV De 60" 14619',
+        category: 'Mesas para TV',
+        type: 'mesa_tv',
+        height: 56,
+        width: 160,
+        depth: 36,
+        weight: 35.2,
+        tvSize: '60"',
+        material: 'Madera aglomerada recubierta con melamina - MDP',
+        requiresAssembly: 'Sí',
+        doors: 2,
+        drawers: 0,
+        hasHandles: false,
+        hasWheels: false,
+        price: 549000,
+        description: 'Mesa para televisión con capacidad para TV 60" con 2 puertas sin manijas, lo que le brindará un toque de modernidad y minimalismo al espacio de tu sala.',
+        notes: 'Imagen de referencia sujeta a disponibilidad en inventarios.',
+        capacities: [],
+        image: ''
+      },
+      {
+        id: 'tv-5519',
+        ref: '5519',
+        name: 'Mesa Para TV De 50" 5519',
+        category: 'Mesas para TV',
+        type: 'mesa_tv',
+        height: 66.5,
+        width: 120,
+        depth: 36,
+        weight: 19.9,
+        tvSize: '50"',
+        material: 'Madera aglomerada recubierta con melamina - MDP',
+        requiresAssembly: 'Sí',
+        doors: 0,
+        drawers: 0,
+        hasHandles: false,
+        hasWheels: true,
+        price: 369000,
+        description: 'Mesa para televisión con capacidad para TV 50". Tiene rodachinas (ruedas) para que puedas moverla y limpiar con mayor facilidad este espacio de tu hogar.',
+        notes: 'Imagen de referencia sujeta a disponibilidad en inventarios.',
+        capacities: [],
+        image: ''
+      },
+      {
+        id: 'esc-4603',
+        ref: '4603',
+        name: 'Escritorio 4603',
+        category: 'Escritorios',
+        type: 'escritorio',
+        height: 75,
+        width: 120,
+        depth: 50,
+        weight: 28.0,
+        material: 'Madera aglomerada recubierta con melamina - MDP',
+        requiresAssembly: 'Sí',
+        doors: 0,
+        drawers: 1,
+        hasHandles: true,
+        hasWheels: false,
+        price: 429000,
+        description: 'Escritorio práctico con un cajón y compartimiento lateral para que almacenes o decores el estudio u oficina en casa a tu gusto.',
+        notes: 'Imagen de referencia sujeta a disponibilidad en inventarios.',
+        capacities: [],
+        image: ''
+      },
+      {
+        id: 'esc-4103',
+        ref: '4103',
+        name: 'Escritorio 4103',
+        category: 'Escritorios',
+        type: 'escritorio',
+        height: 76,
+        width: 120,
+        depth: 50,
+        weight: 30.1,
+        material: 'Madera aglomerada recubierta con melamina - MDP',
+        requiresAssembly: 'Sí',
+        doors: 0,
+        drawers: 3,
+        hasHandles: true,
+        hasWheels: false,
+        price: 479000,
+        description: 'Escritorio con tres cajones laterales que te permitirán almacenar los implementos y documentos necesarios para la oficina o estudio de tu hogar.',
+        notes: 'Imagen de referencia sujeta a disponibilidad en inventarios.',
+        capacities: [],
+        image: ''
+      },
+      {
+        id: 'arc-2x2',
+        ref: '2X2',
+        name: 'Archivador 2X2',
+        category: 'Archivadores',
+        type: 'archivador',
+        height: 70.5,
+        width: 47.5,
+        depth: 40,
+        weight: 20.3,
+        material: 'Madera aglomerada recubierta con melamina - MDP',
+        requiresAssembly: 'Sí',
+        doors: 0,
+        drawers: 2,
+        hasHandles: true,
+        hasWheels: true,
+        hasLock: true,
+        price: 389000,
+        description: 'Archivador ideal para tu oficina con 2 cajones amplios, rieles metálicos, rodachinas para fácil desplazamiento e incluye chapa de seguridad.',
+        notes: 'Imagen de referencia sujeta a disponibilidad en inventarios.',
+        capacities: [],
+        image: ''
+      },
+      {
+        id: 'arm-am31023',
+        ref: 'AM31023',
+        name: 'Armario AM31023',
+        category: 'Armarios y Closets',
+        type: 'armario',
+        height: 200,
+        width: 150.2,
+        depth: 50,
+        weight: 68.0,
+        material: 'Madera aglomerada (MDP) y cubierta en melamínico',
+        requiresAssembly: 'Sí',
+        doors: 4,
+        drawers: 2,
+        hasHandles: false,
+        hasWheels: false,
+        price: 1099000,
+        description: 'Armario fácil de armar, se requiere herramienta básica para el ensamble. Cuenta con 4 puertas batientes (2 arriba, 2 abajo), 2 cajones centrales, tubos colgadores, zapatero y entrepaños internos.',
+        notes: 'Medidas internas: módulos 49cm, zona colgador 97.5×97cm. Imagen de referencia sujeta a disponibilidad de inventarios.',
+        capacities: [],
+        image: ''
+      },
+      {
+        id: 'clo-am20223',
+        ref: 'AM 20223',
+        name: 'Closet AM 20223',
+        category: 'Armarios y Closets',
+        type: 'closet',
+        height: 200,
+        width: 180,
+        depth: 45,
+        weight: 58.0,
+        material: 'Madera aglomerada recubierta con melamina - MDP',
+        requiresAssembly: 'Sí',
+        doors: 3,
+        drawers: 2,
+        hasHandles: false,
+        hasWheels: false,
+        price: 949000,
+        description: 'Closet amplio optimizado para espacios modernos (180 cm de ancho aprox.) con divisiones interiores estratégicas (32 cm, 16 cm, 45 cm, 91.5 cm, 58.4 cm, 131 cm y 59.6 cm) para ropa colgada y doblada.',
+        notes: 'Imagen de referencia sujeta a disponibilidad de inventarios y colores.',
+        capacities: [],
+        image: ''
+      },
+      {
+        id: 'clo-am25423',
+        ref: 'AM 25423',
+        name: 'Closet AM 25423',
+        category: 'Armarios y Closets',
+        type: 'closet',
+        height: 200,
+        width: 230,
+        depth: 50,
+        weight: 105.0,
+        material: 'Madera aglomerada recubierta con melamina - MDP',
+        requiresAssembly: 'Sí',
+        doors: 8,
+        drawers: 4,
+        hasHandles: false,
+        hasWheels: false,
+        price: 1699000,
+        description: 'Closet de gran formato (230 cm de ancho). Incluye 4 puertas superiores con colgadores dobles, 4 cajones centrales, 2 puertas inferiores centrales, 2 laterales y entrepaños de alta resistencia.',
+        notes: 'Imagen de referencia sujeta a disponibilidad de inventarios y colores.',
+        capacities: [
+          { label: 'Barra colgador / Entrepaño sup.', value: '9.8 Kg (21.5 Lb)' },
+          { label: 'Entrepaño lateral', value: '18.0 Kg (39.7 Lb)' },
+          { label: 'Cada cajón (57×21×39 cm)', value: '5.0 Kg (11.0 Lb)' },
+          { label: 'Base / Entrepaño inferior', value: '34.0 Kg (74.9 Lb)' }
+        ],
+        image: ''
+      }
+    ];
+
+    /*************************************************************************
+     * 2. ESTADO GLOBAL
+     *************************************************************************/
+    const STORAGE_KEY = 'ceveco_catalogo_3d_items_v1';
+    const LOGO_KEY = 'ceveco_catalogo_3d_logo_v1';
+    const FB_CONFIG_KEY = 'ceveco_catalogo_3d_fbconfig_v1';
+
+    let catalog = [];
+    let selectedId = null;
+    let activeCategory = 'Todos';
+    let currentFinish = 'roble';
+    let doorsOpen = false;
+    let drawersOpen = false;
+    let showDimensions = false;
+    let showHuman = false;
+    let xRayMode = false;
+    let autoRotate = false;
+    let db = null;
+    let isCloudConnected = false;
+
+    // Credit simulator & room validator state
+    let simInitialPct = 20;
+    let simMonths = 12;
+    let simCustomPrice = null;
+    let roomActive = false;
+    let roomW = 240;
+    let roomH = 220;
+    let roomD = 65;
+
+    // Three.js references
+    let scene, camera, renderer, controls;
+    let furnitureGroup = null;
+    let humanGroup = null;
+    let roomGroup = null;
+    let animatedDoors = [];
+    let animatedDrawers = [];
+    let shelfMeshes = [];
+    let rodMeshes = [];
+    let dimAnchors = [];
+    let woodMaterials = {};
+
+    /*************************************************************************
+     * 3. TEXTURAS PROCEDURALES DE MADERA MDP
+     *************************************************************************/
+    function createWoodTexture(baseHex, grainHex, stripeAlpha = 0.14) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Grain lines
+      for (let i = 0; i < 180; i++) {
+        const y = Math.random() * 512;
+        const h = 1 + Math.random() * 3;
+        ctx.fillStyle = grainHex;
+        ctx.globalAlpha = stripeAlpha * (0.4 + Math.random() * 0.8);
+        ctx.fillRect(0, y, 512, h);
+      }
+      ctx.globalAlpha = 1;
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function initWoodMaterials() {
+      woodMaterials = {
+        roble: new THREE.MeshStandardMaterial({
+          map: createWoodTexture('#dccab2', '#b09675', 0.16),
+          roughness: 0.62, metalness: 0.04
+        }),
+        nogal: new THREE.MeshStandardMaterial({
+          map: createWoodTexture('#724a2e', '#442815', 0.2),
+          roughness: 0.58, metalness: 0.05
+        }),
+        blanco: new THREE.MeshStandardMaterial({
+          map: createWoodTexture('#f4f4f2', '#e2e2de', 0.08),
+          roughness: 0.45, metalness: 0.03
+        }),
+        wengue: new THREE.MeshStandardMaterial({
+          map: createWoodTexture('#403633', '#231d1b', 0.22),
+          roughness: 0.65, metalness: 0.06
+        })
+      };
+    }
+
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
+    const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.7 });
+    const backPanelMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.85, metalness: 0.0 });
+    const drawerSideMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7, metalness: 0.0 });
+
+    /*************************************************************************
+     * 4. INICIALIZACIÓN THREE.JS (VISOR 3D)
+     *************************************************************************/
+    function init3D() {
+      const container = document.getElementById('viewer-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xeef2f6);
+      scene.fog = new THREE.Fog(0xeef2f6, 7, 18);
+
+      camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.05, 50);
+      camera.position.set(2.8, 1.9, 3.2);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.maxPolarAngle = Math.PI / 2 - 0.02;
+      controls.minDistance = 0.8;
+      controls.maxDistance = 9;
+      controls.target.set(0, 0.8, 0);
+
+      // Studio Lighting
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.75);
+      hemiLight.position.set(0, 6, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      dirLight.position.set(4, 6, 4);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 0.5;
+      dirLight.shadow.camera.far = 20;
+      const d = 3.5;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      dirLight.shadow.bias = -0.0005;
+      scene.add(dirLight);
+
+      const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.35);
+      fillLight.position.set(-4, 3, -3);
+      scene.add(fillLight);
+
+      // Floor & Grid (1 unit = 1m)
+      const floorGeo = new THREE.PlaneGeometry(30, 30);
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9, metalness: 0.0 });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const grid = new THREE.GridHelper(12, 24, 0x94a3b8, 0xcbd5e1);
+      grid.position.y = 0.001;
+      scene.add(grid);
+
+      initWoodMaterials();
+      buildHumanScale();
+
+      window.addEventListener('resize', onWindowResize);
+      animate();
+    }
+
+    function buildHumanScale() {
+      humanGroup = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: 0x0052cc, transparent: true, opacity: 0.28, roughness: 0.5 });
+      // Legs
+      const legGeo = new THREE.CylinderGeometry(0.06, 0.05, 0.85, 12);
+      const leftLeg = new THREE.Mesh(legGeo, mat); leftLeg.position.set(-0.09, 0.425, 0);
+      const rightLeg = new THREE.Mesh(legGeo, mat); rightLeg.position.set(0.09, 0.425, 0);
+      // Torso
+      const torsoGeo = new THREE.CylinderGeometry(0.16, 0.13, 0.58, 12);
+      const torso = new THREE.Mesh(torsoGeo, mat); torso.position.set(0, 1.14, 0);
+      // Head
+      const headGeo = new THREE.SphereGeometry(0.11, 16, 16);
+      const head = new THREE.Mesh(headGeo, mat); head.position.set(0, 1.62, 0);
+      // Arms
+      const armGeo = new THREE.CylinderGeometry(0.04, 0.035, 0.55, 10);
+      const lArm = new THREE.Mesh(armGeo, mat); lArm.position.set(-0.21, 1.12, 0); lArm.rotation.z = 0.08;
+      const rArm = new THREE.Mesh(armGeo, mat); rArm.position.set(0.21, 1.12, 0); rArm.rotation.z = -0.08;
+
+      humanGroup.add(leftLeg, rightLeg, torso, head, lArm, rArm);
+      humanGroup.visible = false;
+      scene.add(humanGroup);
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('viewer-container');
+      if (!container) return;
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    }
+
+    /*************************************************************************
+     * 5. CONSTRUCCIÓN PARAMÉTRICA 3D DE CADA MUEBLE (Escala 1u = 1m)
+     *************************************************************************/
+    function addBox(parent, w, h, d, x, y, z, mat) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function addHingedDoor(parent, w, h, d, hingeX, y, z, openAngle, mat, hasHandle = false, handleSide = 'left') {
+      const pivot = new THREE.Group();
+      pivot.position.set(hingeX, y, z);
+      const dir = openAngle > 0 ? -1 : 1; // offset direction from hinge
+      const door = new THREE.Mesh(new THREE.BoxGeometry(w - 0.004, h - 0.004, d), mat);
+      door.position.set(dir * (w / 2), 0, 0);
+      door.castShadow = true;
+      door.receiveShadow = true;
+      pivot.add(door);
+
+      if (hasHandle) {
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.015, 0.02), metalMat);
+        handle.position.set(dir * (w * 0.8), h * 0.35, d / 2 + 0.01);
+        pivot.add(handle);
+      }
+
+      parent.add(pivot);
+      animatedDoors.push({ pivot, targetAngle: openAngle, currentAngle: 0 });
+    }
+
+    function addDrawer(parent, w, h, d, x, y, z, mat, hasHandle = true, hasLock = false) {
+      const group = new THREE.Group();
+      group.position.set(x, y, z);
+      const t = 0.016;
+      // Front face
+      const front = new THREE.Mesh(new THREE.BoxGeometry(w - 0.006, h - 0.006, t), mat);
+      front.position.set(0, 0, d / 2 - t / 2);
+      front.castShadow = true; front.receiveShadow = true;
+      group.add(front);
+      // Box sides
+      const innerH = h * 0.72;
+      const boxD = d * 0.85;
+      addBox(group, t, innerH, boxD, -w / 2 + t, -h * 0.08, 0, drawerSideMat);
+      addBox(group, t, innerH, boxD, w / 2 - t, -h * 0.08, 0, drawerSideMat);
+      addBox(group, w - t * 2, innerH, t, 0, -h * 0.08, -boxD / 2 + t, drawerSideMat);
+      addBox(group, w - t * 2, t, boxD, 0, -innerH / 2 - h * 0.06, 0, drawerSideMat);
+
+      if (hasHandle) {
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(Math.min(0.14, w * 0.35), 0.018, 0.02), metalMat);
+        handle.position.set(0, h * 0.2, d / 2 + 0.01);
+        group.add(handle);
+      }
+      if (hasLock) {
+        const lock = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.015, 12), metalMat);
+        lock.rotation.x = Math.PI / 2;
+        lock.position.set(w / 2 - 0.04, h / 2 - 0.04, d / 2 + 0.006);
+        group.add(lock);
+      }
+
+      parent.add(group);
+      animatedDrawers.push({ group, baseZ: z, pullDist: boxD * 0.65, currentOffset: 0 });
+    }
+
+    function addFeetOrWheels(parent, W, D, isWheels, footH = 0.05) {
+      const positions = [
+        [-W / 2 + 0.06, -D / 2 + 0.06],
+        [W / 2 - 0.06, -D / 2 + 0.06],
+        [-W / 2 + 0.06, D / 2 - 0.06],
+        [W / 2 - 0.06, D / 2 - 0.06]
+      ];
+      positions.forEach(([x, z]) => {
+        if (isWheels) {
+          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.022, 16), darkMetalMat);
+          wheel.rotation.z = Math.PI / 2;
+          wheel.position.set(x, 0.025, z);
+          wheel.castShadow = true;
+          parent.add(wheel);
+        } else {
+          addBox(parent, 0.045, footH, 0.045, x, footH / 2, z, metalMat);
+        }
+      });
+    }
+
+    function buildFurniture3D(item) {
+      if (furnitureGroup) {
+        scene.remove(furnitureGroup);
+      }
+      furnitureGroup = new THREE.Group();
+      animatedDoors = [];
+      animatedDrawers = [];
+      shelfMeshes = [];
+      rodMeshes = [];
+      dimAnchors = [];
+
+      const mat = woodMaterials[currentFinish] || woodMaterials.roble;
+      if (mat) {
+        mat.transparent = xRayMode;
+        mat.opacity = xRayMode ? 0.35 : 1.0;
+        mat.needsUpdate = true;
+      }
+      backPanelMat.transparent = xRayMode;
+      backPanelMat.opacity = xRayMode ? 0.25 : 1.0;
+      backPanelMat.needsUpdate = true;
+
+      const W = Math.max(0.3, item.width / 100);
+      const H = Math.max(0.3, item.height / 100);
+      const D = Math.max(0.25, item.depth / 100);
+      const t = 0.018; // board thickness (18mm MDP)
+      const baseH = item.hasWheels ? 0.05 : (item.type === 'mesa_tv' ? 0.05 : 0.04);
+      const bodyH = H - baseH;
+      const midY = baseH + bodyH / 2;
+
+      if (item.type === 'mesa_tv') {
+        addFeetOrWheels(furnitureGroup, W, D, !!item.hasWheels, baseH);
+        // Shell
+        addBox(furnitureGroup, W, t, D, 0, baseH + t / 2, 0, mat);
+        addBox(furnitureGroup, W, t, D, 0, H - t / 2, 0, mat);
+        addBox(furnitureGroup, t, bodyH, D, -W / 2 + t / 2, midY, 0, mat);
+        addBox(furnitureGroup, t, bodyH, D, W / 2 - t / 2, midY, 0, mat);
+        addBox(furnitureGroup, W - t * 2, bodyH - t * 2, 0.008, 0, midY, -D / 2 + 0.004, backPanelMat);
+
+        // Dividers for 3 bays
+        const bayW = (W - t * 4) / 3;
+        addBox(furnitureGroup, t, bodyH - t * 2, D - 0.02, -bayW / 2 - t / 2, midY, -0.01, mat);
+        addBox(furnitureGroup, t, bodyH - t * 2, D - 0.02, bayW / 2 + t / 2, midY, -0.01, mat);
+
+        // Center upper shelf
+        const shelfY = baseH + bodyH * 0.72;
+        addBox(furnitureGroup, bayW, t, D - 0.02, 0, shelfY, -0.01, mat);
+
+        if (item.doors >= 2) {
+          const doorH = shelfY - baseH - t;
+          const doorY = baseH + t + doorH / 2;
+          const doorW = bayW / 2;
+          addHingedDoor(furnitureGroup, doorW, doorH, t, -bayW / 2, doorY, D / 2 - t / 2, -Math.PI * 0.55, mat, !!item.hasHandles);
+          addHingedDoor(furnitureGroup, doorW, doorH, t, bayW / 2, doorY, D / 2 - t / 2, Math.PI * 0.55, mat, !!item.hasHandles);
+        } else {
+          // Open shelves for 5519
+          addBox(furnitureGroup, bayW, t, D - 0.02, -bayW - t, midY, -0.01, mat);
+          addBox(furnitureGroup, bayW, t, D - 0.02, bayW + t, midY, -0.01, mat);
+        }
+      } else if (item.type === 'escritorio') {
+        // Desktop top
+        addBox(furnitureGroup, W, t * 1.4, D, 0, H - t * 0.7, 0, mat);
+        // Left side panel
+        addBox(furnitureGroup, t, H - t, D, -W / 2 + t / 2, (H - t) / 2, 0, mat);
+        // Modesty back panel
+        addBox(furnitureGroup, W - t * 2, H * 0.5, t, 0, H * 0.65, -D / 2 + t / 2, mat);
+
+        // Right pedestal with drawers
+        const pedW = Math.min(0.42, W * 0.35);
+        const pedX = W / 2 - pedW / 2;
+        addBox(furnitureGroup, t, H - t, D - 0.02, W / 2 - pedW, (H - t) / 2, -0.01, mat);
+        addBox(furnitureGroup, t, H - t, D - 0.02, W / 2 - t / 2, (H - t) / 2, -0.01, mat);
+        addBox(furnitureGroup, pedW - t, t, D - 0.02, pedX, t / 2, -0.01, mat);
+
+        const nDrawers = Math.max(1, item.drawers || 1);
+        const zoneH = nDrawers === 1 ? (H * 0.25) : (H - t * 2.4);
+        const dH = zoneH / nDrawers;
+        for (let i = 0; i < nDrawers; i++) {
+          const dy = H - t * 1.4 - dH / 2 - i * dH;
+          addDrawer(furnitureGroup, pedW - t * 1.5, dH - 0.01, D - 0.03, pedX, dy, 0, mat, true);
+        }
+      } else if (item.type === 'archivador') {
+        addFeetOrWheels(furnitureGroup, W, D, true, baseH);
+        addBox(furnitureGroup, W, t, D, 0, baseH + t / 2, 0, mat);
+        addBox(furnitureGroup, W, t, D, 0, H - t / 2, 0, mat);
+        addBox(furnitureGroup, t, bodyH, D, -W / 2 + t / 2, midY, 0, mat);
+        addBox(furnitureGroup, t, bodyH, D, W / 2 - t / 2, midY, 0, mat);
+        addBox(furnitureGroup, W - t * 2, bodyH - t * 2, 0.008, 0, midY, -D / 2 + 0.004, backPanelMat);
+
+        const nDrawers = Math.max(1, item.drawers || 2);
+        const dH = (bodyH - t * 2) / nDrawers;
+        for (let i = 0; i < nDrawers; i++) {
+          const dy = H - t - dH / 2 - i * dH;
+          addDrawer(furnitureGroup, W - t * 2.4, dH - 0.01, D - 0.03, 0, dy, 0, mat, true, i === 0 && item.hasLock);
+        }
+      } else {
+        // ARMARIO / CLOSET
+        addFeetOrWheels(furnitureGroup, W, D, false, baseH);
+        // Outer shell
+        addBox(furnitureGroup, W, t, D, 0, baseH + t / 2, 0, mat);
+        addBox(furnitureGroup, W, t, D, 0, H - t / 2, 0, mat);
+        addBox(furnitureGroup, t, bodyH, D, -W / 2 + t / 2, midY, 0, mat);
+        addBox(furnitureGroup, t, bodyH, D, W / 2 - t / 2, midY, 0, mat);
+        addBox(furnitureGroup, W - t * 2, bodyH - t * 2, 0.008, 0, midY, -D / 2 + 0.004, backPanelMat);
+
+        const isLarge = W >= 1.9; // AM 25423
+        const splitY = baseH + bodyH * 0.46; // horizontal division
+        addBox(furnitureGroup, W - t * 2, t, D - 0.02, 0, splitY, -0.01, mat);
+
+        const upperH = H - t - splitY - t / 2;
+        const lowerH = splitY - t / 2 - baseH - t;
+        const upperY = splitY + t / 2 + upperH / 2;
+        const lowerY = baseH + t + lowerH / 2;
+
+        // Vertical central divider
+        addBox(furnitureGroup, t, bodyH - t * 2, D - 0.02, 0, midY, -0.01, mat);
+
+        // Hanging rods (chrome)
+        const rodY = H - 0.16;
+        const rodL = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, W / 2 - t * 2.5, 12), metalMat);
+        rodL.rotation.z = Math.PI / 2; rodL.position.set(-W / 4, rodY, 0);
+        const rodR = rodL.clone(); rodR.position.set(W / 4, rodY, 0);
+        furnitureGroup.add(rodL, rodR);
+        rodMeshes.push(rodL, rodR);
+
+        // Lower shelves
+        const sL = addBox(furnitureGroup, W / 2 - t * 1.5, t, D - 0.04, -W / 4, lowerY + lowerH * 0.15, -0.01, backPanelMat);
+        const sR = addBox(furnitureGroup, W / 2 - t * 1.5, t, D - 0.04, W / 4, lowerY + lowerH * 0.15, -0.01, backPanelMat);
+        shelfMeshes.push(sL, sR);
+
+        if (isLarge) {
+          // 4 columns for AM 25423
+          const colW = (W - t * 2) / 4;
+          // 4 Upper Doors
+          for (let i = 0; i < 4; i++) {
+            const leftEdge = -W / 2 + t + i * colW;
+            const hingeX = (i % 2 === 0) ? leftEdge : (leftEdge + colW);
+            const openAngle = (i % 2 === 0) ? -Math.PI * 0.52 : Math.PI * 0.52;
+            addHingedDoor(furnitureGroup, colW, upperH, t, hingeX, upperY, D / 2 - t / 2, openAngle, mat, false);
+          }
+          // 2 Outer Lower Doors
+          addHingedDoor(furnitureGroup, colW, lowerH, t, -W / 2 + t, lowerY, D / 2 - t / 2, -Math.PI * 0.52, mat, false);
+          addHingedDoor(furnitureGroup, colW, lowerH, t, W / 2 - t, lowerY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
+          // 4 Central Drawers (2x2)
+          const drH = lowerH * 0.28;
+          addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, -colW / 2, splitY - drH / 2 - 0.01, 0, mat, false);
+          addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, -colW / 2, splitY - drH * 1.5 - 0.02, 0, mat, false);
+          addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, colW / 2, splitY - drH / 2 - 0.01, 0, mat, false);
+          addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, colW / 2, splitY - drH * 1.5 - 0.02, 0, mat, false);
+          // 2 Lower Center Doors under drawers
+          const smallDoorH = lowerH - drH * 2 - 0.03;
+          const smallDoorY = baseH + t + smallDoorH / 2;
+          addHingedDoor(furnitureGroup, colW, smallDoorH, t, -colW, smallDoorY, D / 2 - t / 2, -Math.PI * 0.5, mat, false);
+          addHingedDoor(furnitureGroup, colW, smallDoorH, t, colW, smallDoorY, D / 2 - t / 2, Math.PI * 0.5, mat, false);
+        } else {
+          // Standard 2-column Armario / Closet (AM31023, AM20223)
+          const colW = (W - t * 2) / 2;
+          addHingedDoor(furnitureGroup, colW, upperH, t, -W / 2 + t, upperY, D / 2 - t / 2, -Math.PI * 0.55, mat, false);
+          addHingedDoor(furnitureGroup, colW, upperH, t, W / 2 - t, upperY, D / 2 - t / 2, Math.PI * 0.55, mat, false);
+          addHingedDoor(furnitureGroup, colW, lowerH, t, -W / 2 + t, lowerY, D / 2 - t / 2, -Math.PI * 0.55, mat, false);
+          addHingedDoor(furnitureGroup, colW, lowerH, t, W / 2 - t, lowerY, D / 2 - t / 2, Math.PI * 0.55, mat, false);
+
+          // Central visible drawers when doors open
+          if (item.drawers > 0) {
+            const drW = Math.min(0.49, colW * 0.85);
+            const drH = 0.21;
+            addDrawer(furnitureGroup, drW, drH, D - 0.06, -colW / 2 + 0.02, splitY - drH / 2 - 0.02, 0, mat, false);
+            if (item.drawers >= 2) {
+              addDrawer(furnitureGroup, drW, drH, D - 0.06, -colW / 2 + 0.02, splitY - drH * 1.5 - 0.03, 0, mat, false);
+            }
+          }
+        }
+      }
+
+      // Position human reference beside furniture
+      if (humanGroup) {
+        humanGroup.position.set(W / 2 + 0.45, 0, 0);
+      }
+
+      // Dimension anchors
+      dimAnchors = [
+        { pos: new THREE.Vector3(0, H + 0.14, 0), text: `Ancho: ${item.width} cm` },
+        { pos: new THREE.Vector3(-W / 2 - 0.16, H / 2, 0), text: `Alto: ${item.height} cm` },
+        { pos: new THREE.Vector3(W / 2 + 0.16, 0.12, 0), text: `Prof: ${item.depth} cm` }
+      ];
+
+      scene.add(furnitureGroup);
+
+      // Apply layer visibility and room validator guide
+      applyLayerVisibility();
+      if (roomActive) updateRoomGuide3D(item);
+
+      // Adjust camera target smoothly
+      controls.target.set(0, H * 0.48, 0);
+      const dist = Math.max(W, H) * 1.75 + 0.6;
+      camera.position.set(dist * 0.68, H * 0.72 + 0.4, dist * 0.9);
+      controls.update();
+
+      // Apply current door/drawer state
+      doorsOpen = false;
+      drawersOpen = false;
+      updateControlButtons();
+    }
+
+    function updateDimensionLabels() {
+      const layer = document.getElementById('dimension-labels-layer');
+      if (!showDimensions) {
+        layer.classList.add('hidden');
+        return;
+      }
+      layer.classList.remove('hidden');
+      layer.innerHTML = '';
+      const container = document.getElementById('viewer-container');
+      const rect = container.getBoundingClientRect();
+
+      dimAnchors.forEach(a => {
+        const v = a.pos.clone().project(camera);
+        if (v.z > 1) return;
+        const x = (v.x * 0.5 + 0.5) * rect.width;
+        const y = (-v.y * 0.5 + 0.5) * rect.height;
+        const el = document.createElement('div');
+        el.className = 'dimension-label';
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.textContent = a.text;
+        layer.appendChild(el);
+      });
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // Animate Doors
+      animatedDoors.forEach(d => {
+        const target = doorsOpen ? d.targetAngle : 0;
+        d.currentAngle += (target - d.currentAngle) * 0.1;
+        d.pivot.rotation.y = d.currentAngle;
+      });
+
+      // Animate Drawers
+      animatedDrawers.forEach(dr => {
+        const target = drawersOpen ? dr.pullDist : 0;
+        dr.currentOffset += (target - dr.currentOffset) * 0.1;
+        dr.group.position.z = dr.baseZ + dr.currentOffset;
+      });
+
+      controls.autoRotate = autoRotate;
+      controls.autoRotateSpeed = 1.6;
+      controls.update();
+      renderer.render(scene, camera);
+      updateDimensionLabels();
+    }
+
+    /*************************************************************************
+     * 6. CONTROLES DEL VISOR 3D
+     *************************************************************************/
+    function toggleDoors() {
+      doorsOpen = !doorsOpen;
+      updateControlButtons();
+    }
+    function toggleDrawers() {
+      drawersOpen = !drawersOpen;
+      updateControlButtons();
+    }
+    function toggleDimensions() {
+      showDimensions = !showDimensions;
+      updateControlButtons();
+    }
+    function toggleHumanScale() {
+      showHuman = !showHuman;
+      if (humanGroup) humanGroup.visible = showHuman;
+      updateControlButtons();
+    }
+    function toggleAutoRotate() {
+      autoRotate = !autoRotate;
+      updateControlButtons();
+    }
+    function toggleXRay() {
+      xRayMode = !xRayMode;
+      const item = catalog.find(i => i.id === selectedId);
+      if (item) buildFurniture3D(item);
+      updateControlButtons();
+    }
+    function applyLayerVisibility() {
+      const showD = document.getElementById('layer-doors')?.checked ?? true;
+      const showDr = document.getElementById('layer-drawers')?.checked ?? true;
+      const showS = document.getElementById('layer-shelves')?.checked ?? true;
+      const showR = document.getElementById('layer-rods')?.checked ?? true;
+      animatedDoors.forEach(d => { d.pivot.visible = showD; });
+      animatedDrawers.forEach(dr => { dr.group.visible = showDr; });
+      shelfMeshes.forEach(s => { s.visible = showS; });
+      rodMeshes.forEach(r => { r.visible = showR; });
+    }
+    function updateRoomGuide3D(item) {
+      if (roomGroup) {
+        scene.remove(roomGroup);
+        roomGroup = null;
+      }
+      if (!roomActive || !item) return;
+
+      const fits = item.width <= roomW && item.height <= roomH && item.depth <= roomD;
+      const color = fits ? 0x10b981 : 0xef4444;
+      const rw = roomW / 100;
+      const rh = roomH / 100;
+      const rd = roomD / 100;
+
+      roomGroup = new THREE.Group();
+      const boxGeo = new THREE.BoxGeometry(rw, rh, rd);
+      const edges = new THREE.EdgesGeometry(boxGeo);
+      const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color, linewidth: 2 }));
+      line.position.set(0, rh / 2, 0);
+      roomGroup.add(line);
+
+      const fill = new THREE.Mesh(
+        boxGeo,
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false })
+      );
+      fill.position.set(0, rh / 2, 0);
+      roomGroup.add(fill);
+      scene.add(roomGroup);
+    }
+    function updateRoomInputs() {
+      roomW = Number(document.getElementById('room-w')?.value) || 240;
+      roomH = Number(document.getElementById('room-h')?.value) || 220;
+      roomD = Number(document.getElementById('room-d')?.value) || 65;
+      roomActive = document.getElementById('room-toggle')?.checked ?? false;
+      const item = catalog.find(i => i.id === selectedId);
+      if (item) {
+        updateRoomGuide3D(item);
+        renderSpecsPanel(item);
+      }
+    }
+    function setCameraView(mode) {
+      const item = catalog.find(i => i.id === selectedId);
+      if (!item) return;
+      const W = item.width / 100;
+      const H = item.height / 100;
+      const dist = Math.max(W, H) * 1.65 + 0.5;
+      controls.target.set(0, H * 0.48, 0);
+      if (mode === 'front') camera.position.set(0, H * 0.55, dist);
+      if (mode === 'side') camera.position.set(dist, H * 0.55, 0);
+      if (mode === 'iso') camera.position.set(dist * 0.68, H * 0.72 + 0.35, dist * 0.9);
+      if (mode === 'top') camera.position.set(0, dist * 1.15, 0.25);
+      controls.update();
+    }
+    function setWoodFinish(finish) {
+      currentFinish = finish;
+      document.querySelectorAll('.finish-dot').forEach(dot => {
+        dot.classList.remove('border-2', 'border-ceveco-blue');
+        dot.classList.add('border', 'border-slate-300');
+      });
+      event.target.classList.add('border-2', 'border-ceveco-blue');
+      const item = catalog.find(i => i.id === selectedId);
+      if (item) buildFurniture3D(item);
+    }
+    function updateControlButtons() {
+      const btnD = document.getElementById('btn-doors');
+      btnD.innerHTML = `<i class="fa-solid ${doorsOpen ? 'fa-door-closed' : 'fa-door-open'}"></i> <span>${doorsOpen ? 'Cerrar Puertas' : 'Puertas'}</span>`;
+      const btnDr = document.getElementById('btn-drawers');
+      btnDr.innerHTML = `<i class="fa-solid ${drawersOpen ? 'fa-box' : 'fa-box-open'}"></i> <span>${drawersOpen ? 'Cerrar Cajones' : 'Cajones'}</span>`;
+      document.getElementById('btn-dimensions').classList.toggle('bg-ceveco-blue', showDimensions);
+      document.getElementById('btn-dimensions').classList.toggle('text-white', showDimensions);
+      document.getElementById('btn-human').classList.toggle('bg-ceveco-blue', showHuman);
+      document.getElementById('btn-human').classList.toggle('text-white', showHuman);
+      document.getElementById('btn-autorotate').classList.toggle('bg-ceveco-blue', autoRotate);
+      document.getElementById('btn-autorotate').classList.toggle('text-white', autoRotate);
+      const btnX = document.getElementById('btn-xray');
+      if (btnX) {
+        btnX.classList.toggle('bg-emerald-600', xRayMode);
+        btnX.classList.toggle('text-white', xRayMode);
+      }
+    }
+    function renderSpecsPanel(item) {
+      const panel = document.getElementById('specs-panel');
+      const price = simCustomPrice !== null ? simCustomPrice : (Number(item.price) || 0);
+      const cuotaInicial = Math.round(price * (simInitialPct / 100));
+      const saldo = Math.max(0, price - cuotaInicial);
+      const credi3 = Math.round(price / 3);
+      const monthlyRate = 0.019; // Estimado referencial mensual
+
+      const diffW = (roomW - item.width).toFixed(1);
+      const diffH = (roomH - item.height).toFixed(1);
+      const diffD = (roomD - item.depth).toFixed(1);
+      const roomFits = item.width <= roomW && item.height <= roomH && item.depth <= roomD;
+
+      const calcCuota = (m) => {
+        if (saldo <= 0) return 0;
+        const r = monthlyRate;
+        return Math.round((saldo * r * Math.pow(1 + r, m)) / (Math.pow(1 + r, m) - 1));
+      };
+      const mesesRows = [3, 6, 9, 12, 15, 18].map(m => {
+        const val = calcCuota(m);
+        const sel = m === simMonths ? 'bg-amber-400/25 font-extrabold text-amber-200' : '';
+        return `<tr onclick="setSimMonths(${m})" class="cursor-pointer hover:bg-white/10 ${sel}">
+          <td class="px-2 py-1">${m} meses</td>
+          <td class="px-2 py-1 text-right">${formatCOP(val)}</td>
+        </tr>`;
+      }).join('');
+
+      const capHTML = (item.capacities && item.capacities.length > 0) ? `
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+          <h4 class="text-[11px] font-bold uppercase text-amber-800 mb-1.5 flex items-center gap-1.5">
+            <i class="fa-solid fa-weight-hanging"></i> Capacidades de Carga
+          </h4>
+          <ul class="space-y-1 text-xs">
+            ${item.capacities.map(c => `<li class="flex justify-between"><span class="text-slate-700">${c.label}</span><span class="font-bold text-slate-900">${c.value}</span></li>`).join('')}
+          </ul>
+        </div>
+      ` : '';
+
+      const imgHTML = item.image ? `<img src="${item.image}" alt="${item.name}" class="w-full h-36 object-contain bg-slate-50 rounded-xl border border-slate-200 p-1" />` : '';
+
+      panel.innerHTML = `
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-100 text-ceveco-blue">${item.category}</span>
+            <span class="text-xs font-bold text-slate-500">REF ${item.ref}</span>
+          </div>
+          <h2 class="text-lg font-extrabold text-slate-900 leading-tight">${item.name}</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">${item.description || 'Mueble fabricado en madera aglomerada MDP con recubrimiento melamínico.'}</p>
+        </div>
+
+        ${imgHTML}
+
+        <!-- Grid de Medidas -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Altura</div>
+            <div class="text-sm font-extrabold text-ceveco-blue">${item.height} cm</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Ancho</div>
+            <div class="text-sm font-extrabold text-ceveco-blue">${item.width} cm</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Profundidad</div>
+            <div class="text-sm font-extrabold text-ceveco-blue">${item.depth} cm</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Peso Aprox.</div>
+            <div class="text-sm font-extrabold text-slate-800">${item.weight} kg</div>
+          </div>
+        </div>
+
+        <!-- Validador de Espacio en Habitación 3D -->
+        <div class="border ${roomActive ? (roomFits ? 'border-emerald-300 bg-emerald-50/70' : 'border-rose-300 bg-rose-50/70') : 'border-slate-200 bg-slate-50'} rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-vector-square text-ceveco-blue"></i> Validador de Espacio (cm)
+            </span>
+            <label class="text-[10px] font-bold flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" id="room-toggle" ${roomActive ? 'checked' : ''} onchange="updateRoomInputs()" class="accent-ceveco-blue" /> Mostrar en 3D
+            </label>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+            <div>
+              <label class="block text-slate-500 font-semibold">Ancho</label>
+              <input id="room-w" type="number" value="${roomW}" onchange="updateRoomInputs()" class="w-full px-1.5 py-1 bg-white border border-slate-300 rounded text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-slate-500 font-semibold">Alto</label>
+              <input id="room-h" type="number" value="${roomH}" onchange="updateRoomInputs()" class="w-full px-1.5 py-1 bg-white border border-slate-300 rounded text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-slate-500 font-semibold">Fondo</label>
+              <input id="room-d" type="number" value="${roomD}" onchange="updateRoomInputs()" class="w-full px-1.5 py-1 bg-white border border-slate-300 rounded text-xs font-bold" />
+            </div>
+          </div>
+          ${roomActive ? `
+          <div class="text-[10px] font-bold ${roomFits ? 'text-emerald-700' : 'text-rose-700'}">
+            ${roomFits ? '✓ ¡Cabe en el espacio disponible!' : '⚠ El mueble excede el espacio indicado.'}
+            <div class="font-normal text-slate-600 mt-0.5">
+              Libre → Ancho: ${diffW} cm | Alto: ${diffH} cm | Fondo: ${diffD} cm
+            </div>
+          </div>` : ''}
+        </div>
+
+        <!-- Detalles Técnicos -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
+          <div class="bg-slate-100 px-3 py-1.5 font-bold text-slate-700">Características Técnicas</div>
+          <div class="divide-y divide-slate-100">
+            <div class="px-3 py-2 flex justify-between gap-2"><span class="text-slate-500">Material</span><span class="font-semibold text-right">MDP Melamina</span></div>
+            <div class="px-3 py-2 flex justify-between"><span class="text-slate-500">Puertas / Cajones</span><span class="font-semibold">${item.doors || 0} / ${item.drawers || 0}</span></div>
+            ${item.tvSize ? `<div class="px-3 py-2 flex justify-between"><span class="text-slate-500">Capacidad TV</span><span class="font-semibold">${item.tvSize}</span></div>` : ''}
+            <div class="px-3 py-2 flex justify-between"><span class="text-slate-500">Requiere Armado</span><span class="font-semibold">${item.requiresAssembly || 'Sí'}</span></div>
+          </div>
+        </div>
+
+        ${capHTML}
+
+        <!-- Simulador de Crédito CEVECO (20% y 25%) -->
+        <div class="bg-gradient-to-br from-ceveco-blue to-ceveco-dark text-white rounded-xl p-3.5 shadow-md space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Simulador Crédito CEVECO</span>
+            <i class="fa-solid fa-calculator text-white/70"></i>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div>
+              <label class="text-blue-200 block mb-0.5">Valor Producto ($)</label>
+              <input type="number" step="1000" value="${price}" onchange="updateSimPrice(this.value)" class="w-full px-2 py-1 rounded bg-white/15 border border-white/25 text-white font-bold text-xs focus:outline-none" />
+            </div>
+            <div>
+              <label class="text-blue-200 block mb-0.5">Cuota Inicial (%)</label>
+              <div class="flex gap-1">
+                <button onclick="setSimInitial(20)" class="flex-1 py-1 rounded text-[11px] font-bold ${simInitialPct===20 ? 'bg-amber-400 text-slate-900' : 'bg-white/15 text-white'}">20%</button>
+                <button onclick="setSimInitial(25)" class="flex-1 py-1 rounded text-[11px] font-bold ${simInitialPct===25 ? 'bg-amber-400 text-slate-900' : 'bg-white/15 text-white'}">25%</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-center bg-white/10 rounded-lg p-2">
+            <div>
+              <div class="text-[10px] text-blue-100">Inicial (${simInitialPct}%)</div>
+              <div class="text-xs font-extrabold text-amber-300">${formatCOP(cuotaInicial)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-blue-100">Saldo a Financiar</div>
+              <div class="text-xs font-extrabold text-white">${formatCOP(saldo)}</div>
+            </div>
+          </div>
+
+          <div class="bg-emerald-500/20 border border-emerald-400/30 rounded-lg px-2.5 py-1.5 flex justify-between items-center text-[11px]">
+            <span class="text-emerald-200 font-semibold">Credicontado (3 pagos)</span>
+            <span class="font-extrabold text-white">${formatCOP(credi3)}</span>
+          </div>
+
+          <div class="bg-black/20 rounded-lg overflow-hidden text-[11px]">
+            <table class="w-full">
+              <thead class="bg-white/10 text-blue-100">
+                <tr><th class="px-2 py-1 text-left">Plazo</th><th class="px-2 py-1 text-right">Cuota Est.</th></tr>
+              </thead>
+              <tbody class="divide-y divide-white/10">${mesesRows}</tbody>
+            </table>
+          </div>
+
+          <button onclick="shareWhatsApp('${item.id}')"
+            class="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-lg shadow transition flex items-center justify-center gap-2">
+            <i class="fa-brands fa-whatsapp text-base"></i> Enviar ficha y cotización por WhatsApp
+          </button>
+        </div>
+
+        <p class="text-[10px] text-slate-400 italic text-center">
+          ${item.notes || 'Imagen de referencia sujeta a disponibilidad en inventarios y colores.'}
+        </p>
+      `;
+    }
+
+    function setSimInitial(pct) {
+      simInitialPct = pct;
+      const item = catalog.find(i => i.id === selectedId);
+      if (item) renderSpecsPanel(item);
+    }
+    function setSimMonths(m) {
+      simMonths = m;
+      const item = catalog.find(i => i.id === selectedId);
+      if (item) renderSpecsPanel(item);
+    }
+    function updateSimPrice(val) {
+      simCustomPrice = Math.max(0, Number(val) || 0);
+      const item = catalog.find(i => i.id === selectedId);
+      if (item) renderSpecsPanel(item);
+    }
+    function applyAssistantPreset(type) {
+      const presets = {
+        armario: { cat: 'Armarios y Closets', h: 200, w: 150, d: 50, doors: 4, drawers: 2, weight: 68, desc: 'Armario en madera aglomerada (MDP) melamínica con puertas batientes, cajones y tubos de colgar.' },
+        closet: { cat: 'Armarios y Closets', h: 200, w: 180, d: 50, doors: 6, drawers: 3, weight: 82, desc: 'Closet en madera aglomerada (MDP) con divisiones interiores, entrepaños y cajones.' },
+        mesa_tv: { cat: 'Mesas para TV', h: 60, w: 140, d: 36, doors: 2, drawers: 0, weight: 28, desc: 'Mesa para TV fabricada en MDP melamínico con espacio para equipos de audio y video.' },
+        escritorio: { cat: 'Escritorios', h: 75, w: 120, d: 50, doors: 0, drawers: 3, weight: 29, desc: 'Escritorio para estudio u oficina en MDP melamínico con cajones laterales.' },
+        archivador: { cat: 'Archivadores', h: 70.5, w: 47.5, d: 40, doors: 0, drawers: 2, weight: 20.3, desc: 'Archivador en MDP melamínico con rieles metálicos, rodachinas y chapa.' }
+      };
+      const p = presets[type];
+      if (!p) return;
+      document.getElementById('f-type').value = type;
+      document.getElementById('f-category').value = p.cat;
+      document.getElementById('f-height').value = p.h;
+      document.getElementById('f-width').value = p.w;
+      document.getElementById('f-depth').value = p.d;
+      document.getElementById('f-doors').value = p.doors;
+      document.getElementById('f-drawers').value = p.drawers;
+      document.getElementById('f-weight').value = p.weight;
+      document.getElementById('f-desc').value = p.desc;
+      showToast('Plantilla aplicada. Ajusta las cotas según la imagen.');
+    }
+
+    function shareWhatsApp(id) {
+      const item = catalog.find(i => i.id === id);
+      if (!item) return;
+      const p = simCustomPrice !== null ? simCustomPrice : (Number(item.price) || 0);
+      const cuotaIni = Math.round(p * (simInitialPct / 100));
+      const saldo = Math.max(0, p - cuotaIni);
+      const r = 0.019;
+      const cuotaMes = saldo > 0 ? Math.round((saldo * r * Math.pow(1 + r, simMonths)) / (Math.pow(1 + r, simMonths) - 1)) : 0;
+
+      let msg = `*CEVECO - Calidad de vida, siempre*\n` +
+        `Catálogo 3D Muebles INVAL\n\n` +
+        `🛋️ *${item.name}* (REF: ${item.ref})\n` +
+        `📏 Medidas: Alto ${item.height} cm × Ancho ${item.width} cm × Prof. ${item.depth} cm\n` +
+        `⚖️ Peso: ${item.weight} kg\n` +
+        `🪵 Material: ${item.material}\n`;
+      if (p > 0) {
+        msg += `💰 Valor ref.: ${formatCOP(p)}\n` +
+               `💳 Cuota inicial (${simInitialPct}%): ${formatCOP(cuotaIni)}\n` +
+               `💵 Saldo a financiar: ${formatCOP(saldo)}\n` +
+               `📆 Plazo seleccionado (${simMonths} meses): ${formatCOP(cuotaMes)} / mes aprox.\n`;
+      }
+      msg += `\n_Imagen de referencia sujeta a disponibilidad en inventarios._`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    /*************************************************************************
+     * 7. RENDERIZADO DE CATÁLOGO, SELECCIÓN Y FORMATEO
+     *************************************************************************/
+    function formatCOP(val) {
+      return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        maximumFractionDigits: 0
+      }).format(Number(val) || 0);
+    }
+
+    function renderCatalogList() {
+      const listEl = document.getElementById('product-list');
+      const countEl = document.getElementById('catalog-count');
+      const searchInput = document.getElementById('search-input');
+      const clearBtn = document.getElementById('clear-search');
+      const query = (searchInput?.value || '').trim().toLowerCase();
+
+      if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+
+      const filtered = catalog.filter(item => {
+        const matchCat = activeCategory === 'Todos' || item.category === activeCategory;
+        const matchQuery = !query ||
+          (item.ref || '').toLowerCase().includes(query) ||
+          (item.name || '').toLowerCase().includes(query) ||
+          (item.category || '').toLowerCase().includes(query) ||
+          (item.description || '').toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'referencia' : 'referencias'}`;
+      }
+
+      if (!listEl) return;
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-8 px-3">No se encontraron referencias que coincidan con tu búsqueda.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const active = item.id === selectedId;
+        return `
+          <button onclick="selectItem('${item.id}')"
+            class="w-full text-left p-2.5 rounded-xl border transition flex items-start gap-2.5 ${active ? 'bg-blue-50 border-ceveco-blue shadow-sm' : 'bg-white border-slate-200 hover:bg-slate-50'}">
+            <div class="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center ${active ? 'bg-ceveco-blue text-white' : 'bg-slate-100 text-slate-500'}">
+              ${item.image
+                ? `<img src="${item.image}" alt="${item.ref}" class="w-full h-full object-cover rounded-lg" />`
+                : `<i class="fa-solid ${item.type === 'mesa_tv' ? 'fa-tv' : item.type === 'escritorio' ? 'fa-laptop' : item.type === 'archivador' ? 'fa-box-archive' : 'fa-door-closed'}"></i>`}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold uppercase ${active ? 'text-ceveco-blue' : 'text-slate-400'}">REF ${item.ref}</span>
+                <span class="text-[10px] font-bold text-slate-500">${item.height}×${item.width}×${item.depth} cm</span>
+              </div>
+              <div class="text-xs font-bold text-slate-800 truncate">${item.name}</div>
+              <div class="text-[10px] text-slate-500 truncate">${item.category}${item.price ? ' • ' + formatCOP(item.price) : ''}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectItem(id) {
+      const item = catalog.find(i => i.id === id);
+      if (!item) return;
+      selectedId = id;
+      simCustomPrice = null;
+
+      const catBadge = document.getElementById('viewer-cat-badge');
+      const refBadge = document.getElementById('viewer-ref-badge');
+      const titleEl = document.getElementById('viewer-title');
+      if (catBadge) catBadge.textContent = item.category;
+      if (refBadge) refBadge.textContent = `REF ${item.ref}`;
+      if (titleEl) titleEl.textContent = item.name;
+
+      renderCatalogList();
+      renderSpecsPanel(item);
+      buildFurniture3D(item);
+    }
+
+    /*************************************************************************
+     * 8. PANEL DE ADMINISTRACIÓN, CRUD, LOGO Y RESPALDOS JSON
+     *************************************************************************/
+    function openAdminModal() {
+      renderAdminTable();
+      document.getElementById('admin-modal').classList.remove('hidden');
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('admin-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = catalog.map(item => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-bold text-ceveco-blue">${item.ref}</td>
+          <td class="px-3 py-2 font-medium text-slate-800">${item.name}</td>
+          <td class="px-3 py-2 text-slate-500">${item.height}×${item.width}×${item.depth} cm</td>
+          <td class="px-3 py-2 text-slate-500">${item.category}</td>
+          <td class="px-3 py-2 text-right space-x-1 whitespace-nowrap">
+            <button onclick="editFurniture('${item.id}')" class="px-2 py-1 text-[11px] font-semibold bg-blue-50 text-ceveco-blue rounded hover:bg-blue-100"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteFurniture('${item.id}')" class="px-2 py-1 text-[11px] font-semibold bg-rose-50 text-rose-600 rounded hover:bg-rose-100"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function resetFormForNew() {
+      document.getElementById('furniture-form').reset();
+      document.getElementById('f-id').value = '';
+      document.getElementById('form-title').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Agregar Nueva Referencia';
+      const prev = document.getElementById('f-image-preview');
+      prev.src = '';
+      prev.classList.add('hidden');
+    }
+
+    function editFurniture(id) {
+      const item = catalog.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('f-id').value = item.id;
+      document.getElementById('f-ref').value = item.ref || '';
+      document.getElementById('f-name').value = item.name || '';
+      document.getElementById('f-category').value = item.category || 'Armarios y Closets';
+      document.getElementById('f-type').value = item.type || 'armario';
+      document.getElementById('f-price').value = item.price || 0;
+      document.getElementById('f-weight').value = item.weight || 0;
+      document.getElementById('f-height').value = item.height || 200;
+      document.getElementById('f-width').value = item.width || 150;
+      document.getElementById('f-depth').value = item.depth || 50;
+      document.getElementById('f-doors').value = item.doors ?? 0;
+      document.getElementById('f-drawers').value = item.drawers ?? 0;
+      document.getElementById('f-desc').value = item.description || '';
+      document.getElementById('f-image').value = item.image || '';
+      const prev = document.getElementById('f-image-preview');
+      if (item.image) {
+        prev.src = item.image;
+        prev.classList.remove('hidden');
+      } else {
+        prev.classList.add('hidden');
+      }
+      document.getElementById('form-title').innerHTML = `<i class="fa-solid fa-pen"></i> Editando REF ${item.ref}`;
+    }
+
+    function saveFurniture(e) {
+      e.preventDefault();
+      const existingId = document.getElementById('f-id').value.trim();
+      const id = existingId || `item-${Date.now()}`;
+      const newItem = {
+        id,
+        ref: document.getElementById('f-ref').value.trim(),
+        name: document.getElementById('f-name').value.trim(),
+        category: document.getElementById('f-category').value,
+        type: document.getElementById('f-type').value,
+        price: Number(document.getElementById('f-price').value) || 0,
+        weight: Number(document.getElementById('f-weight').value) || 0,
+        height: Number(document.getElementById('f-height').value) || 100,
+        width: Number(document.getElementById('f-width').value) || 100,
+        depth: Number(document.getElementById('f-depth').value) || 40,
+        doors: Number(document.getElementById('f-doors').value) || 0,
+        drawers: Number(document.getElementById('f-drawers').value) || 0,
+        description: document.getElementById('f-desc').value.trim(),
+        image: document.getElementById('f-image').value.trim(),
+        material: 'Madera aglomerada recubierta con melamina - MDP',
+        requiresAssembly: 'Sí',
+        hasHandles: true,
+        hasWheels: document.getElementById('f-type').value === 'archivador',
+        capacities: []
+      };
+
+      const idx = catalog.findIndex(i => i.id === id);
+      if (idx >= 0) {
+        newItem.capacities = catalog[idx].capacities || [];
+        catalog[idx] = { ...catalog[idx], ...newItem };
+      } else {
+        catalog.push(newItem);
+      }
+
+      persistCatalog();
+      renderAdminTable();
+      selectItem(id);
+      resetFormForNew();
+      showToast('Referencia guardada correctamente');
+    }
+
+    function deleteFurniture(id) {
+      if (catalog.length <= 1) {
+        showToast('El catálogo debe conservar al menos una referencia.', 'warning');
+        return;
+      }
+      catalog = catalog.filter(i => i.id !== id);
+      persistCatalog();
+      renderAdminTable();
+      if (selectedId === id && catalog.length > 0) selectItem(catalog[0].id);
+      else renderCatalogList();
+      showToast('Referencia eliminada');
+    }
+
+    function persistCatalog() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
+      if (isCloudConnected && db) {
+        const col = document.getElementById('fb-collection')?.value.trim() || 'ceveco_catalogo_3d';
+        catalog.forEach(item => {
+          db.collection(col).doc(item.id).set(item).catch(() => {});
+        });
+      }
+    }
+
+    function handleProductImageUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const dataUrl = ev.target.result;
+        document.getElementById('f-image').value = dataUrl;
+        const prev = document.getElementById('f-image-preview');
+        prev.src = dataUrl;
+        prev.classList.remove('hidden');
+        showToast('Imagen cargada en vista previa');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const dataUrl = ev.target.result;
+        localStorage.setItem(LOGO_KEY, dataUrl);
+        applyCustomLogo(dataUrl);
+        showToast('Logo CEVECO actualizado');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyCustomLogo(src) {
+      const img = document.getElementById('custom-logo-img');
+      const svg = document.getElementById('default-logo-svg');
+      if (img && svg) {
+        img.src = src;
+        img.classList.remove('hidden');
+        svg.classList.add('hidden');
+      }
+    }
+
+    function exportCatalogJSON() {
+      const blob = new Blob([JSON.stringify(catalog, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ceveco_catalogo_3d_inval.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Catálogo exportado en JSON');
+    }
+
+    function importCatalogJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data) && data.length > 0) {
+            catalog = data;
+            persistCatalog();
+            renderAdminTable();
+            selectItem(catalog[0].id);
+            showToast('Catálogo importado correctamente');
+          } else {
+            showToast('El archivo JSON no contiene un catálogo válido', 'error');
+          }
+        } catch {
+          showToast('Error al leer el archivo JSON', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /*************************************************************************
+     * 9. MODAL FIREBASE FIRESTORE
+     *************************************************************************/
+    function openFirebaseModal() {
+      document.getElementById('firebase-modal').classList.remove('hidden');
+    }
+
+    function closeFirebaseModal() {
+      document.getElementById('firebase-modal').classList.add('hidden');
+    }
+
+    function updateSyncBadge(online) {
+      isCloudConnected = online;
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-text');
+      if (online) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        txt.textContent = 'En línea / Nube';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        txt.textContent = 'Modo Local';
+      }
+    }
+
+    function connectFirebase() {
+      const raw = document.getElementById('fb-config-input').value.trim();
+      const col = document.getElementById('fb-collection').value.trim() || 'ceveco_catalogo_3d';
+      try {
+        const cfg = JSON.parse(raw);
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        db = firebase.firestore();
+        localStorage.setItem(FB_CONFIG_KEY, raw);
+
+        db.collection(col).onSnapshot(snap => {
+          if (!snap.empty) {
+            catalog = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog));
+            renderCatalogList();
+            if (!selectedId && catalog.length > 0) selectItem(catalog[0].id);
+          }
+          updateSyncBadge(true);
+          document.getElementById('fb-status-msg').textContent = 'Estado: Conectado y sincronizado en tiempo real.';
+        }, () => {
+          updateSyncBadge(false);
+          document.getElementById('fb-status-msg').textContent = 'Error de permisos o red. Continuando en Modo Local.';
+        });
+        showToast('Firebase conectado');
+        closeFirebaseModal();
+      } catch (e) {
+        showToast('Configuración JSON inválida', 'error');
+      }
+    }
+
+    function disconnectFirebase() {
+      localStorage.removeItem(FB_CONFIG_KEY);
+      db = null;
+      updateSyncBadge(false);
+      document.getElementById('fb-status-msg').textContent = 'Estado: Modo Local activado.';
+      showToast('Modo Local activado');
+      closeFirebaseModal();
+    }
+
+    /*************************************************************************
+     * 10. UTILIDADES Y ARRANQUE
+     *************************************************************************/
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      renderCatalogList();
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      document.getElementById('toast-msg').textContent = msg;
+      icon.className = type === 'error'
+        ? 'fa-solid fa-circle-xmark text-rose-400'
+        : type === 'warning'
+        ? 'fa-solid fa-triangle-exclamation text-amber-400'
+        : 'fa-solid fa-circle-check text-emerald-400';
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    window.onload = () => {
+      // Load Catalog
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        catalog = (Array.isArray(saved) && saved.length > 0) ? saved : [...DEFAULT_CATALOG];
+      } catch {
+        catalog = [...DEFAULT_CATALOG];
+      }
+
+      // Load Logo
+      const savedLogo = localStorage.getItem(LOGO_KEY);
+      if (savedLogo) applyCustomLogo(savedLogo);
+
+      // Search & Category listeners
+      document.getElementById('search-input').addEventListener('input', renderCatalogList);
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cat-btn').forEach(b => {
+            b.className = 'cat-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition';
+          });
+          btn.className = 'cat-btn active shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ceveco-blue text-white transition';
+          activeCategory = btn.dataset.cat;
+          renderCatalogList();
+        });
+      });
+
+      // Init 3D Viewer and select first item
+      init3D();
+      renderCatalogList();
+      if (catalog.length > 0) selectItem(catalog[0].id);
+
+      // Load Firebase config if saved
+      const savedFb = localStorage.getItem(FB_CONFIG_KEY);
+      if (savedFb) {
+        document.getElementById('fb-config-input').value = savedFb;
+      }
+    };
+  </script>
+</body>
+</html>
