@@ -1235,6 +1235,26 @@
           shelfMeshes.push(sL1, sL2, sR1, sR2);
 
           // 3 Puertas Superiores (Izquierda, Centro, Derecha)
+          addHingedDoor(furnitureGroup, colW, exactUpperH, t, -W / 2 + t, exactUpperY, D / 2 - t / 2, -Math.PI * 0.52, mat, false);
+          addHingedDoor(furnitureGroup, colW, exactUpperH, t, colW / 2, exactUpperY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
+          addHingedDoor(furnitureGroup, colW, exactUpperH, t, W / 2 - t, exactUpperY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
+
+          // 2 Puertas Inferiores Laterales (Izquierda y Derecha)
+          addHingedDoor(furnitureGroup, colW, exactLowerH, t, -W / 2 + t, exactLowerY, D / 2 - t / 2, -Math.PI * 0.52, mat, false);
+          addHingedDoor(furnitureGroup, colW, exactLowerH, t, W / 2 - t, exactLowerY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
+
+          // 2 Cajones Centrales (sin divisor atravesándolos)
+          const drH = exactLowerH * 0.25;
+          addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, 0, splitY - golaGap / 2 - drH / 2 - 0.008, 0, mat, false);
+          addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, 0, splitY - golaGap / 2 - drH * 1.5 - 0.018, 0, mat, false);
+
+          // Repisa y Puerta Pequeña Inferior Central (debajo de los 2 cajones)
+          const underDrawerY = splitY - golaGap / 2 - drH * 2 - 0.025;
+          const sC = addBox(furnitureGroup, colW - t, t, D - 0.04, 0, underDrawerY, -0.01, mat);
+          shelfMeshes.push(sC);
+          const smallDoorH = exactLowerH - drH * 2 - 0.032;
+          const smallDoorY = baseH + t + smallDoorH / 2;
+          addHingedDoor(furnitureGroup, colW, smallDoorH, t, -colW / 2, smallDoorY, D / 2 - t / 2, -Math.PI * 0.5, mat, false);
         } else if (isAM20223) {
           // EXACTO A LA IMAGEN OFICIAL: 3 puertas verticales + 2 cajones izq + zócalo
           const plinthH = 0.08;
