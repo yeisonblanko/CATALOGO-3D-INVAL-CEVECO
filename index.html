@@ -68,20 +68,20 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
-
-  <!-- HEADER CORPORATIVO CEVECO -->
-  <header class="bg-gradient-to-r from-ceveco-dark via-ceveco-blue to-ceveco-light text-white shadow-lg z-30 shrink-0">
-    <div class="px-4 py-2.5 flex items-center justify-between gap-3">
-      <!-- Logo & Brand -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div id="brand-logo-container" class="bg-white rounded-lg px-2.5 py-1 shadow-sm flex items-center justify-center shrink-0 h-10">
-          <!-- Default SVG Logo CEVECO -->
-          <svg id="default-logo-svg" viewBox="0 0 180 65" class="h-8 w-auto">
-            <polygon points="90,2 175,48 5,48" fill="#003882"/>
-            <text x="90" y="42" text-anchor="middle" fill="#e11d48" stroke="#ffffff" stroke-width="2" font-family="Arial Black, sans-serif" font-weight="900" font-size="30" letter-spacing="1">CEVECO</text>
-            <text x="90" y="60" text-anchor="middle" fill="#003882" font-family="Inter, sans-serif" font-style="italic" font-weight="700" font-size="11">Calidad de vida, siempre</text>
+        <div id="brand-logo-container" class="bg-white rounded-lg px-2.5 py-1 shadow-sm flex items-center justify-center shrink-0 h-11">
+          <!-- Default SVG Logo CEVECO (Fiel a la imagen oficial) -->
+          <svg id="default-logo-svg" viewBox="0 0 320 132" class="h-9 w-auto" xmlns="http://www.w3.org/2000/svg">
+            <!-- Triángulo azul marino con esquinas redondeadas -->
+            <path d="M160 8 L308 92 Q314 96 306 96 L14 96 Q6 96 12 92 Z" fill="#003e8a" stroke="#003e8a" stroke-width="6" stroke-linejoin="round"/>
+            <!-- Texto CEVECO con contorno blanco grueso e inclinado -->
+            <g transform="translate(160, 77) skewX(-11)">
+              <text x="0" y="0" text-anchor="middle" fill="#ff2400" stroke="#ffffff" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="60" letter-spacing="3">CEVECO</text>
+              <text x="0" y="0" text-anchor="middle" fill="#ff2400" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="60" letter-spacing="3">CEVECO</text>
+            </g>
+            <!-- Eslogan oficial -->
+            <text x="160" y="123" text-anchor="middle" fill="#001b4e" font-family="'Inter', Arial, sans-serif" font-weight="800" font-size="25" letter-spacing="0.2">¡Calidad de vida siempre!</text>
           </svg>
-          <img id="custom-logo-img" src="" alt="Logo CEVECO" class="hidden h-8 w-auto object-contain" />
+          <img id="custom-logo-img" src="" alt="Logo CEVECO" class="hidden h-9 w-auto object-contain" />
         </div>
         <div class="truncate">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">
@@ -303,6 +303,10 @@
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Categoría</label>
               <select id="f-category" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Categoría</label>
+              <select id="f-category" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg">
                 <option>Armarios y Closets</option>
                 <option>Mesas para TV</option>
                 <option>Escritorios</option>
@@ -320,11 +324,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Precio Venta ($ COP)</label>
-              <input id="f-price" type="number" step="1000" value="0" placeholder="Ej. 899000" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Peso (kg)</label>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Peso armado (kg)</label>
               <input id="f-weight" type="number" step="0.1" value="25" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
             </div>
           </div>
@@ -598,66 +598,97 @@
       {
         id: 'arm-am31023',
         ref: 'AM31023',
-        name: 'Armario AM31023',
+        name: 'Armario AM31023 Arena DB/Blanco',
         category: 'Armarios y Closets',
         type: 'armario',
         height: 200,
-        width: 150.2,
-        depth: 50,
-        weight: 68.0,
-        material: 'Madera aglomerada (MDP) y cubierta en melamínico',
+        width: 150,
+        depth: 51.5,
+        weight: 111,
+        sku: '28546',
+        colorName: 'Arena/Blanco',
+        boxes: 2,
+        warranty: '5 años',
+        origin: 'Colombia',
+        material: 'MDF (Madera aglomerada recubierta con melamina)',
         requiresAssembly: 'Sí',
         doors: 4,
         drawers: 2,
         hasHandles: false,
         hasWheels: false,
-        price: 1099000,
-        description: 'Armario fácil de armar, se requiere herramienta básica para el ensamble. Cuenta con 4 puertas batientes (2 arriba, 2 abajo), 2 cajones centrales, tubos colgadores, zapatero y entrepaños internos.',
-        notes: 'Medidas internas: módulos 49cm, zona colgador 97.5×97cm. Imagen de referencia sujeta a disponibilidad de inventarios.',
+        description: 'Armario de alcoba en acabado Arena/Blanco con 4 puertas batientes (2 superiores y 2 inferiores), 2 cajones centrales, tubos colgadores, zapatero y entrepaños internos. Incluye 2 cajas para ensamble.',
+        notes: 'Imagen de referencia sujeta a disponibilidad de inventarios y colores.',
+        partsMeasurements: [
+          { part: 'Dimensiones totales', value: '200 × 150 × 51,5 cm (Al × An × Pr)' },
+          { part: 'Puertas superiores (×2)', value: '101,5 cm alto × 49 cm ancho' },
+          { part: 'Puertas inferiores (×2)', value: '89,5 cm alto × 49 cm ancho' },
+          { part: 'Zona superior colgador', value: '97,5 cm ancho × 97 cm alto' },
+          { part: 'Módulos / cajón central', value: '49 cm de ancho' }
+        ],
         capacities: [],
         image: ''
       },
       {
         id: 'clo-am20223',
         ref: 'AM 20223',
-        name: 'Closet AM 20223',
+        name: 'Closet AM 20223 Arena D/B',
         category: 'Armarios y Closets',
         type: 'closet',
-        height: 200,
-        width: 180,
+        height: 180,
+        width: 91.5,
         depth: 45,
-        weight: 58.0,
-        material: 'Madera aglomerada recubierta con melamina - MDP',
+        weight: 64,
+        sku: '19711',
+        colorName: 'Arena',
+        boxes: 1,
+        warranty: '5 años',
+        origin: 'Colombia',
+        material: 'MDF (Madera aglomerada recubierta con melamina)',
         requiresAssembly: 'Sí',
         doors: 3,
         drawers: 2,
         hasHandles: false,
         hasWheels: false,
-        price: 949000,
-        description: 'Closet amplio optimizado para espacios modernos (180 cm de ancho aprox.) con divisiones interiores estratégicas (32 cm, 16 cm, 45 cm, 91.5 cm, 58.4 cm, 131 cm y 59.6 cm) para ropa colgada y doblada.',
+        description: 'Closet compacto y funcional de alcoba en color Arena, ideal para optimizar espacios. Cuenta con divisiones interiores para ropa colgada y doblada, presentado en 1 caja.',
         notes: 'Imagen de referencia sujeta a disponibilidad de inventarios y colores.',
+        partsMeasurements: [
+          { part: 'Dimensiones totales', value: '180 × 91,5 × 45 cm (Al × An × Pr)' },
+          { part: 'Altura cuerpo principal', value: '131 cm / división 59,6 cm' },
+          { part: 'Módulos interiores', value: '58,4 cm / 45 cm / 32 cm / 16 cm' },
+          { part: 'Ancho total frente', value: '91,5 cm' }
+        ],
         capacities: [],
         image: ''
       },
       {
         id: 'clo-am25423',
         ref: 'AM 25423',
-        name: 'Closet AM 25423',
+        name: 'Closet AM 25423 Arena D/B',
         category: 'Armarios y Closets',
         type: 'closet',
         height: 200,
         width: 230,
         depth: 50,
-        weight: 105.0,
-        material: 'Madera aglomerada recubierta con melamina - MDP',
+        weight: 154,
+        sku: '21945',
+        colorName: 'Arena',
+        boxes: 3,
+        warranty: '5 años',
+        origin: 'Colombia',
+        material: 'MDF (Madera aglomerada recubierta con melamina)',
         requiresAssembly: 'Sí',
         doors: 8,
         drawers: 4,
         hasHandles: false,
         hasWheels: false,
-        price: 1699000,
-        description: 'Closet de gran formato (230 cm de ancho). Incluye 4 puertas superiores con colgadores dobles, 4 cajones centrales, 2 puertas inferiores centrales, 2 laterales y entrepaños de alta resistencia.',
+        description: 'Closet de gran formato (230 cm de ancho) en color Arena. Incluye 4 puertas superiores con colgadores dobles, 4 cajones centrales (2×2), 2 puertas inferiores centrales, 2 laterales y entrepaños de alta resistencia. Viene en 3 cajas.',
         notes: 'Imagen de referencia sujeta a disponibilidad de inventarios y colores.',
+        partsMeasurements: [
+          { part: 'Dimensiones totales', value: '200 × 230 × 50 cm (Al × An × Pr)' },
+          { part: 'Zona superior (×2 bahías)', value: '100 cm alto × 112,7 cm ancho c/u' },
+          { part: 'Zona inferior', value: '90,5 cm alto • 4 columnas de 56 cm' },
+          { part: 'Cada cajón (×4)', value: '57 cm frente × 21 cm alto × 39 cm fondo (51 cm int.)' }
+        ],
         capacities: [
           { label: 'Barra colgador / Entrepaño sup.', value: '9.8 Kg (21.5 Lb)' },
           { label: 'Entrepaño lateral', value: '18.0 Kg (39.7 Lb)' },
@@ -691,7 +722,7 @@
     // Credit simulator & room validator state
     let simInitialPct = 20;
     let simMonths = 12;
-    let simCustomPrice = null;
+    // Room validator state
     let roomActive = false;
     let roomW = 240;
     let roomH = 220;
@@ -767,10 +798,10 @@
     function init3D() {
       const container = document.getElementById('viewer-container');
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xeef2f6);
-      scene.fog = new THREE.Fog(0xeef2f6, 7, 18);
+      scene.background = new THREE.Color(0xe6edf5);
+      scene.fog = new THREE.Fog(0xe6edf5, 8, 22);
 
-      camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.05, 50);
+      camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 0.05, 50);
       camera.position.set(2.8, 1.9, 3.2);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -778,6 +809,8 @@
       renderer.setSize(container.clientWidth, container.clientHeight);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
       container.appendChild(renderer.domElement);
 
       controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -788,37 +821,44 @@
       controls.maxDistance = 9;
       controls.target.set(0, 0.8, 0);
 
-      // Studio Lighting
-      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.75);
+      // Studio Lighting (warm key + cool fill + rim)
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xdbeafe, 0.85);
       hemiLight.position.set(0, 6, 0);
       scene.add(hemiLight);
 
-      const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
-      dirLight.position.set(4, 6, 4);
+      const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.95);
+      dirLight.position.set(4.2, 6.5, 4.5);
       dirLight.castShadow = true;
       dirLight.shadow.mapSize.width = 2048;
       dirLight.shadow.mapSize.height = 2048;
       dirLight.shadow.camera.near = 0.5;
       dirLight.shadow.camera.far = 20;
-      const d = 3.5;
+      const d = 3.8;
       dirLight.shadow.camera.left = -d;
       dirLight.shadow.camera.right = d;
       dirLight.shadow.camera.top = d;
       dirLight.shadow.camera.bottom = -d;
-      dirLight.shadow.bias = -0.0005;
+      dirLight.shadow.bias = -0.0004;
       scene.add(dirLight);
 
-      const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.35);
-      fillLight.position.set(-4, 3, -3);
+      const fillLight = new THREE.DirectionalLight(0xcfe2ff, 0.45);
+      fillLight.position.set(-4, 3.2, -3);
       scene.add(fillLight);
 
-      // Floor & Grid (1 unit = 1m)
+      // Floor, Soft Room Backdrop & Grid (1 unit = 1m)
       const floorGeo = new THREE.PlaneGeometry(30, 30);
-      const floorMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.9, metalness: 0.0 });
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0xdfe6ee, roughness: 0.85, metalness: 0.02 });
       const floor = new THREE.Mesh(floorGeo, floorMat);
       floor.rotation.x = -Math.PI / 2;
       floor.receiveShadow = true;
       scene.add(floor);
+
+      const backdropGeo = new THREE.PlaneGeometry(14, 5.5);
+      const backdropMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, roughness: 0.95, metalness: 0.0 });
+      const backdrop = new THREE.Mesh(backdropGeo, backdropMat);
+      backdrop.position.set(0, 2.75, -1.6);
+      backdrop.receiveShadow = true;
+      scene.add(backdrop);
 
       const grid = new THREE.GridHelper(12, 24, 0x94a3b8, 0xcbd5e1);
       grid.position.y = 0.001;
@@ -1320,30 +1360,27 @@
     }
     function renderSpecsPanel(item) {
       const panel = document.getElementById('specs-panel');
-      const price = simCustomPrice !== null ? simCustomPrice : (Number(item.price) || 0);
-      const cuotaInicial = Math.round(price * (simInitialPct / 100));
-      const saldo = Math.max(0, price - cuotaInicial);
-      const credi3 = Math.round(price / 3);
-      const monthlyRate = 0.019; // Estimado referencial mensual
 
       const diffW = (roomW - item.width).toFixed(1);
       const diffH = (roomH - item.height).toFixed(1);
       const diffD = (roomD - item.depth).toFixed(1);
       const roomFits = item.width <= roomW && item.height <= roomH && item.depth <= roomD;
 
-      const calcCuota = (m) => {
-        if (saldo <= 0) return 0;
-        const r = monthlyRate;
-        return Math.round((saldo * r * Math.pow(1 + r, m)) / (Math.pow(1 + r, m) - 1));
-      };
-      const mesesRows = [3, 6, 9, 12, 15, 18].map(m => {
-        const val = calcCuota(m);
-        const sel = m === simMonths ? 'bg-amber-400/25 font-extrabold text-amber-200' : '';
-        return `<tr onclick="setSimMonths(${m})" class="cursor-pointer hover:bg-white/10 ${sel}">
-          <td class="px-2 py-1">${m} meses</td>
-          <td class="px-2 py-1 text-right">${formatCOP(val)}</td>
-        </tr>`;
-      }).join('');
+      const partsHTML = (item.partsMeasurements && item.partsMeasurements.length > 0) ? `
+        <div class="border border-blue-200 bg-blue-50/50 rounded-xl overflow-hidden text-xs">
+          <div class="bg-ceveco-blue text-white px-3 py-1.5 font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-ruler"></i> Medidas Detalladas por Partes
+          </div>
+          <div class="divide-y divide-blue-100">
+            ${item.partsMeasurements.map(p => `
+              <div class="px-3 py-2 flex justify-between gap-2">
+                <span class="text-slate-600 font-medium">${p.part}</span>
+                <span class="font-bold text-slate-900 text-right">${p.value}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
 
       const capHTML = (item.capacities && item.capacities.length > 0) ? `
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
@@ -1360,17 +1397,18 @@
 
       panel.innerHTML = `
         <div class="space-y-1">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-100 text-ceveco-blue">${item.category}</span>
             <span class="text-xs font-bold text-slate-500">REF ${item.ref}</span>
+            ${item.sku ? `<span class="text-[10px] font-semibold text-slate-400">SKU ${item.sku}</span>` : ''}
           </div>
           <h2 class="text-lg font-extrabold text-slate-900 leading-tight">${item.name}</h2>
-          <p class="text-xs text-slate-600 leading-relaxed">${item.description || 'Mueble fabricado en madera aglomerada MDP con recubrimiento melamínico.'}</p>
+          <p class="text-xs text-slate-600 leading-relaxed">${item.description || 'Mueble fabricado en MDF/MDP con recubrimiento melamínico.'}</p>
         </div>
 
         ${imgHTML}
 
-        <!-- Grid de Medidas -->
+        <!-- Grid de Medidas Generales -->
         <div class="grid grid-cols-2 gap-2">
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
             <div class="text-[10px] font-bold uppercase text-slate-400">Altura</div>
@@ -1381,14 +1419,16 @@
             <div class="text-sm font-extrabold text-ceveco-blue">${item.width} cm</div>
           </div>
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
-            <div class="text-[10px] font-bold uppercase text-slate-400">Profundidad</div>
+            <div class="text-[10px] font-bold uppercase text-slate-400">Fondo / Prof.</div>
             <div class="text-sm font-extrabold text-ceveco-blue">${item.depth} cm</div>
           </div>
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
-            <div class="text-[10px] font-bold uppercase text-slate-400">Peso Aprox.</div>
+            <div class="text-[10px] font-bold uppercase text-slate-400">Peso Armado</div>
             <div class="text-sm font-extrabold text-slate-800">${item.weight} kg</div>
           </div>
         </div>
+
+        ${partsHTML}
 
         <!-- Validador de Espacio en Habitación 3D -->
         <div class="border ${roomActive ? (roomFits ? 'border-emerald-300 bg-emerald-50/70' : 'border-rose-300 bg-rose-50/70') : 'border-slate-200 bg-slate-50'} rounded-xl p-3 space-y-2">
@@ -1427,8 +1467,12 @@
         <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
           <div class="bg-slate-100 px-3 py-1.5 font-bold text-slate-700">Características Técnicas</div>
           <div class="divide-y divide-slate-100">
-            <div class="px-3 py-2 flex justify-between gap-2"><span class="text-slate-500">Material</span><span class="font-semibold text-right">MDP Melamina</span></div>
+            <div class="px-3 py-2 flex justify-between gap-2"><span class="text-slate-500">Material</span><span class="font-semibold text-right">${item.material || 'MDF / MDP'}</span></div>
+            ${item.colorName ? `<div class="px-3 py-2 flex justify-between"><span class="text-slate-500">Color</span><span class="font-semibold">${item.colorName}</span></div>` : ''}
             <div class="px-3 py-2 flex justify-between"><span class="text-slate-500">Puertas / Cajones</span><span class="font-semibold">${item.doors || 0} / ${item.drawers || 0}</span></div>
+            ${item.boxes ? `<div class="px-3 py-2 flex justify-between"><span class="text-slate-500">Cajas por Ref.</span><span class="font-semibold">${item.boxes}</span></div>` : ''}
+            ${item.warranty ? `<div class="px-3 py-2 flex justify-between"><span class="text-slate-500">Garantía</span><span class="font-semibold">${item.warranty}</span></div>` : ''}
+            ${item.origin ? `<div class="px-3 py-2 flex justify-between"><span class="text-slate-500">País de Origen</span><span class="font-semibold">${item.origin}</span></div>` : ''}
             ${item.tvSize ? `<div class="px-3 py-2 flex justify-between"><span class="text-slate-500">Capacidad TV</span><span class="font-semibold">${item.tvSize}</span></div>` : ''}
             <div class="px-3 py-2 flex justify-between"><span class="text-slate-500">Requiere Armado</span><span class="font-semibold">${item.requiresAssembly || 'Sí'}</span></div>
           </div>
@@ -1436,57 +1480,10 @@
 
         ${capHTML}
 
-        <!-- Simulador de Crédito CEVECO (20% y 25%) -->
-        <div class="bg-gradient-to-br from-ceveco-blue to-ceveco-dark text-white rounded-xl p-3.5 shadow-md space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Simulador Crédito CEVECO</span>
-            <i class="fa-solid fa-calculator text-white/70"></i>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 text-[11px]">
-            <div>
-              <label class="text-blue-200 block mb-0.5">Valor Producto ($)</label>
-              <input type="number" step="1000" value="${price}" onchange="updateSimPrice(this.value)" class="w-full px-2 py-1 rounded bg-white/15 border border-white/25 text-white font-bold text-xs focus:outline-none" />
-            </div>
-            <div>
-              <label class="text-blue-200 block mb-0.5">Cuota Inicial (%)</label>
-              <div class="flex gap-1">
-                <button onclick="setSimInitial(20)" class="flex-1 py-1 rounded text-[11px] font-bold ${simInitialPct===20 ? 'bg-amber-400 text-slate-900' : 'bg-white/15 text-white'}">20%</button>
-                <button onclick="setSimInitial(25)" class="flex-1 py-1 rounded text-[11px] font-bold ${simInitialPct===25 ? 'bg-amber-400 text-slate-900' : 'bg-white/15 text-white'}">25%</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 text-center bg-white/10 rounded-lg p-2">
-            <div>
-              <div class="text-[10px] text-blue-100">Inicial (${simInitialPct}%)</div>
-              <div class="text-xs font-extrabold text-amber-300">${formatCOP(cuotaInicial)}</div>
-            </div>
-            <div>
-              <div class="text-[10px] text-blue-100">Saldo a Financiar</div>
-              <div class="text-xs font-extrabold text-white">${formatCOP(saldo)}</div>
-            </div>
-          </div>
-
-          <div class="bg-emerald-500/20 border border-emerald-400/30 rounded-lg px-2.5 py-1.5 flex justify-between items-center text-[11px]">
-            <span class="text-emerald-200 font-semibold">Credicontado (3 pagos)</span>
-            <span class="font-extrabold text-white">${formatCOP(credi3)}</span>
-          </div>
-
-          <div class="bg-black/20 rounded-lg overflow-hidden text-[11px]">
-            <table class="w-full">
-              <thead class="bg-white/10 text-blue-100">
-                <tr><th class="px-2 py-1 text-left">Plazo</th><th class="px-2 py-1 text-right">Cuota Est.</th></tr>
-              </thead>
-              <tbody class="divide-y divide-white/10">${mesesRows}</tbody>
-            </table>
-          </div>
-
-          <button onclick="shareWhatsApp('${item.id}')"
-            class="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-lg shadow transition flex items-center justify-center gap-2">
-            <i class="fa-brands fa-whatsapp text-base"></i> Enviar ficha y cotización por WhatsApp
-          </button>
-        </div>
+        <button onclick="shareWhatsApp('${item.id}')"
+          class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-2">
+          <i class="fa-brands fa-whatsapp text-base"></i> Compartir ficha técnica por WhatsApp
+        </button>
 
         <p class="text-[10px] text-slate-400 italic text-center">
           ${item.notes || 'Imagen de referencia sujeta a disponibilidad en inventarios y colores.'}
@@ -1494,65 +1491,25 @@
       `;
     }
 
-    function setSimInitial(pct) {
-      simInitialPct = pct;
-      const item = catalog.find(i => i.id === selectedId);
-      if (item) renderSpecsPanel(item);
-    }
-    function setSimMonths(m) {
-      simMonths = m;
-      const item = catalog.find(i => i.id === selectedId);
-      if (item) renderSpecsPanel(item);
-    }
-    function updateSimPrice(val) {
-      simCustomPrice = Math.max(0, Number(val) || 0);
-      const item = catalog.find(i => i.id === selectedId);
-      if (item) renderSpecsPanel(item);
-    }
-    function applyAssistantPreset(type) {
-      const presets = {
-        armario: { cat: 'Armarios y Closets', h: 200, w: 150, d: 50, doors: 4, drawers: 2, weight: 68, desc: 'Armario en madera aglomerada (MDP) melamínica con puertas batientes, cajones y tubos de colgar.' },
-        closet: { cat: 'Armarios y Closets', h: 200, w: 180, d: 50, doors: 6, drawers: 3, weight: 82, desc: 'Closet en madera aglomerada (MDP) con divisiones interiores, entrepaños y cajones.' },
-        mesa_tv: { cat: 'Mesas para TV', h: 60, w: 140, d: 36, doors: 2, drawers: 0, weight: 28, desc: 'Mesa para TV fabricada en MDP melamínico con espacio para equipos de audio y video.' },
-        escritorio: { cat: 'Escritorios', h: 75, w: 120, d: 50, doors: 0, drawers: 3, weight: 29, desc: 'Escritorio para estudio u oficina en MDP melamínico con cajones laterales.' },
-        archivador: { cat: 'Archivadores', h: 70.5, w: 47.5, d: 40, doors: 0, drawers: 2, weight: 20.3, desc: 'Archivador en MDP melamínico con rieles metálicos, rodachinas y chapa.' }
-      };
-      const p = presets[type];
-      if (!p) return;
-      document.getElementById('f-type').value = type;
-      document.getElementById('f-category').value = p.cat;
-      document.getElementById('f-height').value = p.h;
-      document.getElementById('f-width').value = p.w;
-      document.getElementById('f-depth').value = p.d;
-      document.getElementById('f-doors').value = p.doors;
-      document.getElementById('f-drawers').value = p.drawers;
-      document.getElementById('f-weight').value = p.weight;
-      document.getElementById('f-desc').value = p.desc;
-      showToast('Plantilla aplicada. Ajusta las cotas según la imagen.');
-    }
-
     function shareWhatsApp(id) {
       const item = catalog.find(i => i.id === id);
       if (!item) return;
-      const p = simCustomPrice !== null ? simCustomPrice : (Number(item.price) || 0);
-      const cuotaIni = Math.round(p * (simInitialPct / 100));
-      const saldo = Math.max(0, p - cuotaIni);
-      const r = 0.019;
-      const cuotaMes = saldo > 0 ? Math.round((saldo * r * Math.pow(1 + r, simMonths)) / (Math.pow(1 + r, simMonths) - 1)) : 0;
 
       let msg = `*CEVECO - Calidad de vida, siempre*\n` +
         `Catálogo 3D Muebles INVAL\n\n` +
         `🛋️ *${item.name}* (REF: ${item.ref})\n` +
-        `📏 Medidas: Alto ${item.height} cm × Ancho ${item.width} cm × Prof. ${item.depth} cm\n` +
-        `⚖️ Peso: ${item.weight} kg\n` +
+        `📏 Medidas totales: Alto ${item.height} cm × Ancho ${item.width} cm × Fondo ${item.depth} cm\n` +
+        `⚖️ Peso armado: ${item.weight} kg\n` +
         `🪵 Material: ${item.material}\n`;
-      if (p > 0) {
-        msg += `💰 Valor ref.: ${formatCOP(p)}\n` +
-               `💳 Cuota inicial (${simInitialPct}%): ${formatCOP(cuotaIni)}\n` +
-               `💵 Saldo a financiar: ${formatCOP(saldo)}\n` +
-               `📆 Plazo seleccionado (${simMonths} meses): ${formatCOP(cuotaMes)} / mes aprox.\n`;
+      if (item.boxes) msg += `📦 Cajas por referencia: ${item.boxes}\n`;
+      if (item.warranty) msg += `🛡️ Garantía: ${item.warranty}\n`;
+      if (item.partsMeasurements && item.partsMeasurements.length > 0) {
+        msg += `\n*Medidas por partes:*\n`;
+        item.partsMeasurements.forEach(p => {
+          msg += `• ${p.part}: ${p.value}\n`;
+        });
       }
-      msg += `\n_Imagen de referencia sujeta a disponibilidad en inventarios._`;
+      msg += `\n_Imagen de referencia sujeta a disponibilidad en inventarios y colores._`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -1612,7 +1569,7 @@
                 <span class="text-[10px] font-bold text-slate-500">${item.height}×${item.width}×${item.depth} cm</span>
               </div>
               <div class="text-xs font-bold text-slate-800 truncate">${item.name}</div>
-              <div class="text-[10px] text-slate-500 truncate">${item.category}${item.price ? ' • ' + formatCOP(item.price) : ''}</div>
+              <div class="text-[10px] text-slate-500 truncate">${item.category}${item.colorName ? ' • ' + item.colorName : ''}</div>
             </div>
           </button>
         `;
@@ -1683,7 +1640,6 @@
       document.getElementById('f-name').value = item.name || '';
       document.getElementById('f-category').value = item.category || 'Armarios y Closets';
       document.getElementById('f-type').value = item.type || 'armario';
-      document.getElementById('f-price').value = item.price || 0;
       document.getElementById('f-weight').value = item.weight || 0;
       document.getElementById('f-height').value = item.height || 200;
       document.getElementById('f-width').value = item.width || 150;
@@ -1712,7 +1668,6 @@
         name: document.getElementById('f-name').value.trim(),
         category: document.getElementById('f-category').value,
         type: document.getElementById('f-type').value,
-        price: Number(document.getElementById('f-price').value) || 0,
         weight: Number(document.getElementById('f-weight').value) || 0,
         height: Number(document.getElementById('f-height').value) || 100,
         width: Number(document.getElementById('f-width').value) || 100,
@@ -1721,7 +1676,7 @@
         drawers: Number(document.getElementById('f-drawers').value) || 0,
         description: document.getElementById('f-desc').value.trim(),
         image: document.getElementById('f-image').value.trim(),
-        material: 'Madera aglomerada recubierta con melamina - MDP',
+        material: 'MDF (Madera aglomerada recubierta con melamina)',
         requiresAssembly: 'Sí',
         hasHandles: true,
         hasWheels: document.getElementById('f-type').value === 'archivador',
@@ -1731,6 +1686,7 @@
       const idx = catalog.findIndex(i => i.id === id);
       if (idx >= 0) {
         newItem.capacities = catalog[idx].capacities || [];
+        newItem.partsMeasurements = catalog[idx].partsMeasurements || [];
         catalog[idx] = { ...catalog[idx], ...newItem };
       } else {
         catalog.push(newItem);
