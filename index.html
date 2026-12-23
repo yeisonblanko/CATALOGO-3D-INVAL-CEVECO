@@ -920,10 +920,15 @@
      * 5. CONSTRUCCIÓN PARAMÉTRICA 3D DE CADA MUEBLE (Escala 1u = 1m)
      *************************************************************************/
     function addBox(parent, w, h, d, x, y, z, mat) {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(x, y, z);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      // Borde sutil para resaltar uniones y detalles
+      const edges = new THREE.EdgesGeometry(geo);
+      const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.22 }));
+      mesh.add(line);
       parent.add(mesh);
       return mesh;
     }
@@ -932,10 +937,17 @@
       const pivot = new THREE.Group();
       pivot.position.set(hingeX, y, z);
       const dir = openAngle > 0 ? -1 : 1; // offset direction from hinge
-      const door = new THREE.Mesh(new THREE.BoxGeometry(w - 0.004, h - 0.004, d), mat);
+      const gap = 0.008; // espacio realista entre puertas (8mm)
+      const doorGeo = new THREE.BoxGeometry(w - gap, h - gap, d);
+      const door = new THREE.Mesh(doorGeo, mat);
       door.position.set(dir * (w / 2), 0, 0);
       door.castShadow = true;
       door.receiveShadow = true;
+
+      // Contorno de canto para que las puertas y sus espacios resalten claramente
+      const dEdges = new THREE.EdgesGeometry(doorGeo);
+      const dLine = new THREE.LineSegments(dEdges, new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.42 }));
+      door.add(dLine);
       pivot.add(door);
 
       if (hasHandle) {
@@ -952,10 +964,15 @@
       const group = new THREE.Group();
       group.position.set(x, y, z);
       const t = 0.016;
+      const gap = 0.008; // separación visible entre cajones
       // Front face
-      const front = new THREE.Mesh(new THREE.BoxGeometry(w - 0.006, h - 0.006, t), mat);
+      const frontGeo = new THREE.BoxGeometry(w - gap, h - gap, t);
+      const front = new THREE.Mesh(frontGeo, mat);
       front.position.set(0, 0, d / 2 - t / 2);
       front.castShadow = true; front.receiveShadow = true;
+      const fEdges = new THREE.EdgesGeometry(frontGeo);
+      const fLine = new THREE.LineSegments(fEdges, new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.45 }));
+      front.add(fLine);
       group.add(front);
       // Box sides
       const innerH = h * 0.72;
@@ -1157,34 +1174,50 @@
         } else {
           // Standard 2-column Armario / Closet (AM31023, AM20223)
           const colW = (W - t * 2) / 2;
-          addHingedDoor(furnitureGroup, colW, upperH, t, -W / 2 + t, upperY, D / 2 - t / 2, -Math.PI * 0.55, mat, false);
-          addHingedDoor(furnitureGroup, colW, upperH, t, W / 2 - t, upperY, D / 2 - t / 2, Math.PI * 0.55, mat, false);
-          addHingedDoor(furnitureGroup, colW, lowerH, t, -W / 2 + t, lowerY, D / 2 - t / 2, -Math.PI * 0.55, mat, false);
-          addHingedDoor(furnitureGroup, colW, lowerH, t, W / 2 - t, lowerY, D / 2 - t / 2, Math.PI * 0.55, mat, false);
-
-          // Central visible drawers when doors open
-          if (item.drawers > 0) {
-            const drW = Math.min(0.49, colW * 0.85);
-            const drH = 0.21;
-            addDrawer(furnitureGroup, drW, drH, D - 0.06, -colW / 2 + 0.02, splitY - drH / 2 - 0.02, 0, mat, false);
-            if (item.drawers >= 2) {
-              addDrawer(furnitureGroup, drW, drH, D - 0.06, -colW / 2 + 0.02, splitY - drH * 1.5 - 0.03, 0, mat, false);
-            }
+          // 2 Upper Doors
+          addHingedDoor(furnitureGroup, colW, upperH, t, -W / 2 + t, upperY, D / 2 - t / 2, -Math.PI * 0.52, mat, false);
+          addHingedDoor(furnitureGroup, colW, upperH, t, W / 2 - t, upperY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
+          // 2 Lower Doors or Drawers
+          if (item.drawers >= 2) {
+            const drH = lowerH * 0.28;
+            addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, -colW / 2, splitY - drH / 2 - 0.01, 0, mat, false);
+            addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, -colW / 2, splitY - drH * 1.5 - 0.02, 0, mat, false);
+            addHingedDoor(furnitureGroup, colW, lowerH, t, W / 2 - t, lowerY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
+          } else {
+            addHingedDoor(furnitureGroup, colW, lowerH, t, -W / 2 + t, lowerY, D / 2 - t / 2, -Math.PI * 0.52, mat, false);
+            addHingedDoor(furnitureGroup, colW, lowerH, t, W / 2 - t, lowerY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
           }
         }
       }
 
-      // Position human reference beside furniture
-      if (humanGroup) {
-        humanGroup.position.set(W / 2 + 0.45, 0, 0);
-      }
-
-      // Dimension anchors
+      // Dimension anchors (medidas generales + medidas detalladas de los closets)
       dimAnchors = [
-        { pos: new THREE.Vector3(0, H + 0.14, 0), text: `Ancho: ${item.width} cm` },
-        { pos: new THREE.Vector3(-W / 2 - 0.16, H / 2, 0), text: `Alto: ${item.height} cm` },
-        { pos: new THREE.Vector3(W / 2 + 0.16, 0.12, 0), text: `Prof: ${item.depth} cm` }
+        { pos: new THREE.Vector3(0, H + 0.14, 0), text: `Ancho total: ${item.width} cm` },
+        { pos: new THREE.Vector3(-W / 2 - 0.18, H / 2, 0), text: `Alto total: ${item.height} cm` },
+        { pos: new THREE.Vector3(W / 2 + 0.18, 0.12, 0), text: `Fondo: ${item.depth} cm` }
       ];
+
+      if (item.ref === 'AM31023') {
+        dimAnchors.push(
+          { pos: new THREE.Vector3(-W / 3, H * 0.72, D / 2 + 0.08), text: 'Pta. sup: 101.5×49 cm' },
+          { pos: new THREE.Vector3(-W / 3, H * 0.28, D / 2 + 0.08), text: 'Pta. inf: 89.5×49 cm' },
+          { pos: new THREE.Vector3(0, H * 0.62, D / 2 + 0.12), text: 'Colgador: 97.5×97 cm' },
+          { pos: new THREE.Vector3(0, H * 0.34, D / 2 + 0.12), text: 'Cajón: 49 cm' },
+          { pos: new THREE.Vector3(W / 3, H * 0.22, D / 2 + 0.08), text: 'Módulo: 49 cm' }
+        );
+      } else if (item.ref === 'AM 25423') {
+        dimAnchors.push(
+          { pos: new THREE.Vector3(-W / 4, H * 0.75, D / 2 + 0.08), text: 'Bahía sup: 112.7×100 cm' },
+          { pos: new THREE.Vector3(W / 4, H * 0.75, D / 2 + 0.08), text: 'Bahía sup: 112.7×100 cm' },
+          { pos: new THREE.Vector3(-W * 0.38, H * 0.25, D / 2 + 0.08), text: 'Columna: 56×90.5 cm' },
+          { pos: new THREE.Vector3(0, H * 0.32, D / 2 + 0.14), text: 'Cajón: 57×21×39 cm (int. 51 cm)' }
+        );
+      } else if (item.ref === 'AM 20223') {
+        dimAnchors.push(
+          { pos: new THREE.Vector3(-W * 0.18, H * 0.62, D / 2 + 0.08), text: 'Colgador: 58.4×131 cm' },
+          { pos: new THREE.Vector3(-W * 0.18, H * 0.22, D / 2 + 0.12), text: 'Cajón: 59.6×16×32 cm' }
+        );
+      }
 
       scene.add(furnitureGroup);
 
@@ -1919,6 +1952,7 @@
 
       // Init 3D Viewer and select first item
       init3D();
+      showDimensions = true; // Mostrar cotas de medidas por defecto
       renderCatalogList();
       if (catalog.length > 0) selectItem(catalog[0].id);
 
