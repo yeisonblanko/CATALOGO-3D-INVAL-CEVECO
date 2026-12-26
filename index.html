@@ -68,31 +68,32 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
-        <div id="brand-logo-container" class="bg-white rounded-lg px-2.5 py-1 shadow-sm flex items-center justify-center shrink-0 h-11">
+  <!-- TOP HEADER -->
+  <header class="bg-ceveco-dark text-white px-3 sm:px-4 py-2 shadow-md shrink-0 z-30">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="brand-logo-container" class="bg-white rounded-lg px-2.5 py-1 shadow-sm flex items-center justify-center shrink-0 h-10 sm:h-11">
           <!-- Default SVG Logo CEVECO (Fiel a la imagen oficial) -->
-          <svg id="default-logo-svg" viewBox="0 0 320 132" class="h-9 w-auto" xmlns="http://www.w3.org/2000/svg">
-            <!-- Triángulo azul marino con esquinas redondeadas -->
+          <svg id="default-logo-svg" viewBox="0 0 320 132" class="h-8 sm:h-9 w-auto" xmlns="http://www.w3.org/2000/svg">
             <path d="M160 8 L308 92 Q314 96 306 96 L14 96 Q6 96 12 92 Z" fill="#003e8a" stroke="#003e8a" stroke-width="6" stroke-linejoin="round"/>
-            <!-- Texto CEVECO con contorno blanco grueso e inclinado -->
             <g transform="translate(160, 77) skewX(-11)">
               <text x="0" y="0" text-anchor="middle" fill="#ff2400" stroke="#ffffff" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke fill" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="60" letter-spacing="3">CEVECO</text>
               <text x="0" y="0" text-anchor="middle" fill="#ff2400" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="60" letter-spacing="3">CEVECO</text>
             </g>
-            <!-- Eslogan oficial -->
             <text x="160" y="123" text-anchor="middle" fill="#001b4e" font-family="'Inter', Arial, sans-serif" font-weight="800" font-size="25" letter-spacing="0.2">¡Calidad de vida siempre!</text>
           </svg>
-          <img id="custom-logo-img" src="" alt="Logo CEVECO" class="hidden h-9 w-auto object-contain" />
+          <img id="custom-logo-img" src="" alt="Logo CEVECO" class="hidden h-8 sm:h-9 w-auto object-contain" />
         </div>
         <div class="truncate">
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">
+          <h1 class="text-xs sm:text-base font-extrabold tracking-tight leading-tight truncate">
             CATÁLOGO 3D <span class="text-amber-300">MUEBLES INVAL</span>
           </h1>
-          <p class="text-[11px] text-blue-100 hidden sm:block">Visualizador paramétrico interactivo • Escala real en cm</p>
+          <p class="text-[10px] sm:text-[11px] text-blue-100 hidden sm:block">Visualizador paramétrico interactivo • Escala real en cm</p>
         </div>
       </div>
 
       <!-- Status & Actions -->
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="btn-sync-status" onclick="openFirebaseModal()" title="Configurar sincronización en la nube (Firebase)"
           class="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 transition border border-white/20">
           <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -100,7 +101,7 @@
         </button>
 
         <button onclick="openAdminModal()"
-          class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 shadow transition">
+          class="flex items-center gap-1.5 text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-900 shadow transition">
           <i class="fa-solid fa-lock"></i>
           <span class="hidden sm:inline">Admin</span>
         </button>
@@ -108,11 +109,27 @@
     </div>
   </header>
 
+  <!-- MOBILE TAB SWITCHER (Solo visible en celulares y tablets pequeñas) -->
+  <nav class="lg:hidden bg-white border-b border-slate-200 px-2 py-1.5 flex items-center gap-1.5 shrink-0 z-30">
+    <button onclick="setMobileTab('catalog')" id="mtab-catalog"
+      class="flex-1 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 bg-slate-100 text-slate-600 transition">
+      <i class="fa-solid fa-list"></i> Catálogo
+    </button>
+    <button onclick="setMobileTab('viewer')" id="mtab-viewer"
+      class="flex-1 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 bg-ceveco-blue text-white shadow-sm transition">
+      <i class="fa-solid fa-cube"></i> Visor 3D
+    </button>
+    <button onclick="setMobileTab('specs')" id="mtab-specs"
+      class="flex-1 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 bg-slate-100 text-slate-600 transition">
+      <i class="fa-solid fa-file-invoice-dollar"></i> Cotizar
+    </button>
+  </nav>
+
   <!-- MAIN WORKSPACE (3-Column Responsive Layout) -->
-  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
 
     <!-- LEFT SIDEBAR: CATÁLOGO DE REFERENCIAS -->
-    <aside class="w-full lg:w-80 xl:w-84 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col shrink-0 max-h-[30vh] lg:max-h-full z-20">
+    <aside id="panel-catalog" class="hidden lg:flex w-full lg:w-80 xl:w-84 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex-col shrink-0 flex-1 lg:flex-initial lg:max-h-full z-20 overflow-hidden">
       <!-- Search & Filter -->
       <div class="p-3 border-b border-slate-100 space-y-2.5 bg-slate-50/70">
         <div class="relative">
@@ -146,43 +163,43 @@
     </aside>
 
     <!-- CENTER: VISOR 3D INTERACTIVO -->
-    <main class="flex-1 relative bg-gradient-to-b from-slate-200 via-slate-100 to-slate-300 overflow-hidden min-h-[340px]">
+    <main id="panel-viewer" class="flex flex-1 relative bg-gradient-to-b from-slate-200 via-slate-100 to-slate-300 overflow-hidden min-h-[300px]">
       <!-- Three.js Canvas Container -->
       <div id="viewer-container" class="w-full h-full cursor-grab active:cursor-grabbing relative"></div>
       <!-- Overlay 3D Dimension Labels -->
       <div id="dimension-labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden hidden"></div>
 
       <!-- Top Floating Info Badge -->
-      <div class="absolute top-3 left-3 glass-panel px-3 py-2 rounded-xl shadow-md border border-white/60 pointer-events-none max-w-[65%]">
-        <div class="flex items-center gap-2">
-          <span id="viewer-cat-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-ceveco-blue text-white">Categoría</span>
-          <span id="viewer-ref-badge" class="text-xs font-extrabold text-slate-800">REF</span>
+      <div class="absolute top-3 left-3 glass-panel px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl shadow-md border border-white/60 pointer-events-none max-w-[65%]">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <span id="viewer-cat-badge" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded bg-ceveco-blue text-white">Categoría</span>
+          <span id="viewer-ref-badge" class="text-[11px] sm:text-xs font-extrabold text-slate-800">REF</span>
         </div>
-        <h2 id="viewer-title" class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5 truncate">Cargando mueble...</h2>
+        <h2 id="viewer-title" class="text-[11px] sm:text-sm font-bold text-slate-900 mt-0.5 truncate">Cargando mueble...</h2>
       </div>
 
       <!-- Top Right Quick Camera Buttons -->
       <div class="absolute top-3 right-3 flex flex-col gap-1.5">
         <div class="glass-panel p-1 rounded-xl shadow-md border border-white/60 flex flex-col gap-1">
-          <button onclick="setCameraView('front')" title="Vista Frontal" class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
+          <button onclick="setCameraView('front')" title="Vista Frontal" class="px-2 sm:px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
             <i class="fa-solid fa-square"></i> <span class="hidden sm:inline">Frontal</span>
           </button>
-          <button onclick="setCameraView('side')" title="Vista Lateral" class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
+          <button onclick="setCameraView('side')" title="Vista Lateral" class="px-2 sm:px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
             <i class="fa-solid fa-rectangle-vertical"></i> <span class="hidden sm:inline">Lateral</span>
           </button>
-          <button onclick="setCameraView('iso')" title="Vista 3D Perspectiva" class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
+          <button onclick="setCameraView('iso')" title="Vista 3D Perspectiva" class="px-2 sm:px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
             <i class="fa-solid fa-cube"></i> <span class="hidden sm:inline">Perspectiva</span>
           </button>
-          <button onclick="setCameraView('top')" title="Vista Superior" class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
+          <button onclick="setCameraView('top')" title="Vista Superior" class="px-2 sm:px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
             <i class="fa-solid fa-table-cells-large"></i> <span class="hidden sm:inline">Superior</span>
           </button>
-          <button id="btn-autorotate" onclick="toggleAutoRotate()" title="Auto-rotar" class="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
+          <button id="btn-autorotate" onclick="toggleAutoRotate()" title="Auto-rotar" class="px-2 sm:px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-ceveco-blue hover:text-white rounded-lg transition flex items-center gap-1.5">
             <i class="fa-solid fa-rotate"></i> <span class="hidden sm:inline">Rotar</span>
           </button>
         </div>
 
         <!-- Layer Controls & X-Ray -->
-        <div class="glass-panel p-1.5 rounded-xl shadow-md border border-white/60 flex flex-col gap-1 text-[10px] font-bold text-slate-700">
+        <div class="hidden sm:flex glass-panel p-1.5 rounded-xl shadow-md border border-white/60 flex-col gap-1 text-[10px] font-bold text-slate-700">
           <div class="text-center uppercase tracking-wider text-slate-400 border-b border-slate-200 pb-0.5 mb-0.5">Capas 3D</div>
           <label class="flex items-center gap-1.5 cursor-pointer hover:text-ceveco-blue">
             <input type="checkbox" id="layer-doors" checked onchange="applyLayerVisibility()" class="accent-ceveco-blue" /> Puertas
@@ -200,26 +217,26 @@
       </div>
 
       <!-- Bottom Floating Interactive Controls Bar -->
-      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[96%] max-w-3xl glass-panel px-2.5 py-2 rounded-2xl shadow-lg border border-white/70 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 w-[96%] max-w-3xl glass-panel px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-2xl shadow-lg border border-white/70 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
         <button id="btn-doors" onclick="toggleDoors()"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ceveco-blue hover:bg-ceveco-light text-white shadow-sm transition flex items-center gap-1.5">
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-ceveco-blue hover:bg-ceveco-light text-white shadow-sm transition flex items-center gap-1">
           <i class="fa-solid fa-door-open"></i> <span>Puertas</span>
         </button>
         <button id="btn-drawers" onclick="toggleDrawers()"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold bg-ceveco-orange hover:bg-orange-700 text-white shadow-sm transition flex items-center gap-1.5">
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-ceveco-orange hover:bg-orange-700 text-white shadow-sm transition flex items-center gap-1">
           <i class="fa-solid fa-box-open"></i> <span>Cajones</span>
         </button>
         <button id="btn-xray" onclick="toggleXRay()"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition flex items-center gap-1.5">
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition flex items-center gap-1">
           <i class="fa-solid fa-eye text-emerald-600"></i> <span>Rayos X</span>
         </button>
         <button id="btn-dimensions" onclick="toggleDimensions()"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition flex items-center gap-1.5">
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition flex items-center gap-1">
           <i class="fa-solid fa-ruler-combined text-ceveco-blue"></i> <span>Cotas</span>
         </button>
         <button id="btn-human" onclick="toggleHumanScale()"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition flex items-center gap-1.5">
-          <i class="fa-solid fa-person text-ceveco-blue"></i> <span>Escala 1.75m</span>
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition flex items-center gap-1">
+          <i class="fa-solid fa-person text-ceveco-blue"></i> <span class="hidden sm:inline">Escala 1.75m</span><span class="sm:hidden">1.75m</span>
         </button>
 
         <div class="h-5 w-px bg-slate-300 hidden sm:block"></div>
@@ -235,31 +252,31 @@
     </main>
 
     <!-- RIGHT PANEL: FICHA TÉCNICA & COTIZADOR -->
-    <aside class="w-full lg:w-80 xl:w-96 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 overflow-y-auto shrink-0 max-h-[38vh] lg:max-h-full z-20">
-      <div id="specs-panel" class="p-4 space-y-4">
+    <aside id="panel-specs" class="hidden lg:block w-full lg:w-80 xl:w-96 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 overflow-y-auto shrink-0 flex-1 lg:flex-initial lg:max-h-full z-20">
+      <div id="specs-panel" class="p-3.5 sm:p-4 space-y-4">
         <!-- Rendered dynamically -->
       </div>
     </aside>
   </div>
 
   <!-- FOOTER DISCRETO -->
-  <footer class="bg-slate-900 text-slate-300 text-[11px] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0 border-t border-slate-800">
+  <footer class="bg-slate-900 text-slate-300 text-[10px] sm:text-[11px] px-3 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0 border-t border-slate-800">
     <span class="font-semibold text-white">CEVECO • Catálogo 3D Muebles INVAL</span>
     <span class="text-amber-400 font-medium">Diseño y desarrollo: YEISON ALEJANDRO BLANCO AÑO 2027</span>
   </footer>
 
   <!-- MODAL: PANEL DE ADMINISTRACIÓN / PROPIETARIO -->
-  <div id="admin-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="bg-ceveco-blue text-white px-5 py-3.5 flex items-center justify-between">
+  <div id="admin-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-ceveco-blue text-white px-4 sm:px-5 py-3 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-sliders text-amber-400"></i>
-          <h3 class="font-bold text-base">Panel de Administración — Catálogo 3D CEVECO</h3>
+          <h3 class="font-bold text-sm sm:text-base">Panel de Administración — Catálogo 3D CEVECO</h3>
         </div>
         <button onclick="closeAdminModal()" class="text-white/80 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
+      <div class="p-3.5 sm:p-5 overflow-y-auto space-y-4 flex-1">
         <!-- Top Tools: Logo, Export, Import, New -->
         <div class="flex flex-wrap gap-2 items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
           <div class="flex flex-wrap gap-2">
@@ -299,10 +316,6 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Categoría</label>
-              <select id="f-category" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg">
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Categoría</label>
@@ -370,25 +383,6 @@
             </div>
           </div>
 
-          <!-- Asistente Inteligente desde Imagen / Plantillas Rápidas -->
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <span class="text-[11px] font-bold text-emerald-800 flex items-center gap-1.5">
-                <i class="fa-solid fa-wand-magic-sparkles"></i> Asistente Rápido para Crear desde Imagen
-              </span>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="applyAssistantPreset('armario')" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-800 rounded hover:bg-emerald-100">Plantilla Armario</button>
-                <button type="button" onclick="applyAssistantPreset('closet')" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-800 rounded hover:bg-emerald-100">Plantilla Closet</button>
-                <button type="button" onclick="applyAssistantPreset('mesa_tv')" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-800 rounded hover:bg-emerald-100">Plantilla Mesa TV</button>
-                <button type="button" onclick="applyAssistantPreset('escritorio')" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-800 rounded hover:bg-emerald-100">Plantilla Escritorio</button>
-                <button type="button" onclick="applyAssistantPreset('archivador')" class="px-2 py-1 text-[10px] font-bold bg-white border border-emerald-300 text-emerald-800 rounded hover:bg-emerald-100">Plantilla Archivador</button>
-              </div>
-            </div>
-            <p class="text-[10px] text-emerald-700">
-              Carga la foto o plano técnico arriba, selecciona una plantilla para autocompletar dimensiones base y ajústalas según las cotas de la imagen para generar el modelo 3D al instante.
-            </p>
-          </div>
-
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="resetFormForNew()" class="px-4 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg hover:bg-slate-100">Limpiar</button>
             <button type="submit" class="px-5 py-1.5 text-xs font-bold bg-ceveco-blue hover:bg-ceveco-light text-white rounded-lg shadow">Guardar Referencia</button>
@@ -397,7 +391,7 @@
 
         <!-- Table of existing references -->
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Referencias Actuales en Catálogo</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Referencias Actuales en Catálogo (Solo el propietario puede eliminar)</h4>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-xs text-left">
               <thead class="bg-slate-100 text-slate-600 font-bold">
@@ -460,19 +454,19 @@
       <div class="bg-ceveco-dark text-white px-5 py-3.5 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-shield-halved text-amber-400"></i>
-          <h3 class="font-bold text-sm">Acceso de Administrador</h3>
+          <h3 class="font-bold text-sm">Acceso de Propietario</h3>
         </div>
         <button onclick="closePinModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="verifyAdminPin(event)" class="p-5 space-y-3">
-        <p class="text-xs text-slate-600">Ingresa la clave para realizar modificaciones al catálogo o configurar Firebase.</p>
+        <p class="text-xs text-slate-600">Ingresa la clave para realizar modificaciones, eliminar productos o configurar Firebase.</p>
         <div>
           <label class="block text-[11px] font-bold text-slate-700 mb-1">Clave de acceso</label>
           <input id="admin-pin-input" type="password" autocomplete="off" placeholder="Ingresa la clave..."
             class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ceveco-blue" />
         </div>
         <p id="pin-error-msg" class="text-[11px] font-semibold text-rose-600 hidden"></p>
-        <p class="text-[10px] text-slate-400">Clave inicial por defecto: <strong>ceveco2026</strong> (puedes cambiarla dentro del panel).</p>
+        <p class="text-[10px] text-slate-400">Clave inicial por defecto: <strong>ceveco2026</strong>.</p>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closePinModal()" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg">Cancelar</button>
           <button type="submit" class="px-4 py-1.5 text-xs font-bold bg-ceveco-blue hover:bg-ceveco-light text-white rounded-lg shadow">Ingresar</button>
@@ -483,7 +477,7 @@
 
   <script>
     /*************************************************************************
-     * 1. DATOS DE FÁBRICA DEL CATÁLOGO INVAL (Extraídos del PDF)
+     * 1. DATOS DE FÁBRICA DEL CATÁLOGO INVAL
      *************************************************************************/
     const DEFAULT_CATALOG = [
       {
@@ -776,16 +770,13 @@
     let db = null;
     let isCloudConnected = false;
 
-    // Credit simulator & room validator state
     let simInitialPct = 20;
     let simMonths = 12;
-    // Room validator state
     let roomActive = false;
     let roomW = 240;
     let roomH = 220;
     let roomD = 65;
 
-    // Three.js references
     let scene, camera, renderer, controls;
     let furnitureGroup = null;
     let humanGroup = null;
@@ -798,6 +789,42 @@
     let woodMaterials = {};
 
     /*************************************************************************
+     * 2B. NAVEGACIÓN MÓVIL (Catálogo / Visor 3D / Cotizar)
+     *************************************************************************/
+    function setMobileTab(tab) {
+      if (window.innerWidth >= 1024) return;
+      const pCat = document.getElementById('panel-catalog');
+      const pView = document.getElementById('panel-viewer');
+      const pSpecs = document.getElementById('panel-specs');
+      const bCat = document.getElementById('mtab-catalog');
+      const bView = document.getElementById('mtab-viewer');
+      const bSpecs = document.getElementById('mtab-specs');
+
+      pCat.classList.add('hidden');
+      pView.classList.add('hidden');
+      pSpecs.classList.add('hidden');
+
+      [bCat, bView, bSpecs].forEach(b => {
+        b.className = 'flex-1 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 bg-slate-100 text-slate-600 transition';
+      });
+
+      if (tab === 'catalog') {
+        pCat.classList.remove('hidden');
+        pCat.classList.add('flex');
+        bCat.className = 'flex-1 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 bg-ceveco-blue text-white shadow-sm transition';
+      } else if (tab === 'specs') {
+        pSpecs.classList.remove('hidden');
+        pSpecs.classList.add('block');
+        bSpecs.className = 'flex-1 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 bg-ceveco-blue text-white shadow-sm transition';
+      } else {
+        pView.classList.remove('hidden');
+        pView.classList.add('flex');
+        bView.className = 'flex-1 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 bg-ceveco-blue text-white shadow-sm transition';
+        setTimeout(onWindowResize, 50);
+      }
+    }
+
+    /*************************************************************************
      * 3. TEXTURAS PROCEDURALES DE MADERA MDP
      *************************************************************************/
     function createWoodTexture(baseHex, grainHex, stripeAlpha = 0.14) {
@@ -808,7 +835,6 @@
       ctx.fillStyle = baseHex;
       ctx.fillRect(0, 0, 512, 512);
 
-      // Grain lines
       for (let i = 0; i < 180; i++) {
         const y = Math.random() * 512;
         const h = 1 + Math.random() * 3;
@@ -858,12 +884,12 @@
       scene.background = new THREE.Color(0xe6edf5);
       scene.fog = new THREE.Fog(0xe6edf5, 8, 22);
 
-      camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 0.05, 50);
+      camera = new THREE.PerspectiveCamera(38, container.clientWidth / Math.max(1, container.clientHeight), 0.05, 50);
       camera.position.set(2.8, 1.9, 3.2);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setSize(container.clientWidth, Math.max(1, container.clientHeight));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -878,7 +904,6 @@
       controls.maxDistance = 9;
       controls.target.set(0, 0.8, 0);
 
-      // Studio Lighting (warm key + cool fill + rim)
       const hemiLight = new THREE.HemisphereLight(0xffffff, 0xdbeafe, 0.85);
       hemiLight.position.set(0, 6, 0);
       scene.add(hemiLight);
@@ -902,7 +927,6 @@
       fillLight.position.set(-4, 3.2, -3);
       scene.add(fillLight);
 
-      // Floor, Soft Room Backdrop & Grid (1 unit = 1m)
       const floorGeo = new THREE.PlaneGeometry(30, 30);
       const floorMat = new THREE.MeshStandardMaterial({ color: 0xdfe6ee, roughness: 0.85, metalness: 0.02 });
       const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -931,17 +955,13 @@
     function buildHumanScale() {
       humanGroup = new THREE.Group();
       const mat = new THREE.MeshStandardMaterial({ color: 0x0052cc, transparent: true, opacity: 0.28, roughness: 0.5 });
-      // Legs
       const legGeo = new THREE.CylinderGeometry(0.06, 0.05, 0.85, 12);
       const leftLeg = new THREE.Mesh(legGeo, mat); leftLeg.position.set(-0.09, 0.425, 0);
       const rightLeg = new THREE.Mesh(legGeo, mat); rightLeg.position.set(0.09, 0.425, 0);
-      // Torso
       const torsoGeo = new THREE.CylinderGeometry(0.16, 0.13, 0.58, 12);
       const torso = new THREE.Mesh(torsoGeo, mat); torso.position.set(0, 1.14, 0);
-      // Head
       const headGeo = new THREE.SphereGeometry(0.11, 16, 16);
       const head = new THREE.Mesh(headGeo, mat); head.position.set(0, 1.62, 0);
-      // Arms
       const armGeo = new THREE.CylinderGeometry(0.04, 0.035, 0.55, 10);
       const lArm = new THREE.Mesh(armGeo, mat); lArm.position.set(-0.21, 1.12, 0); lArm.rotation.z = 0.08;
       const rArm = new THREE.Mesh(armGeo, mat); rArm.position.set(0.21, 1.12, 0); rArm.rotation.z = -0.08;
@@ -953,14 +973,14 @@
 
     function onWindowResize() {
       const container = document.getElementById('viewer-container');
-      if (!container) return;
+      if (!container || container.clientWidth === 0 || container.clientHeight === 0) return;
       camera.aspect = container.clientWidth / container.clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(container.clientWidth, container.clientHeight);
     }
 
     /*************************************************************************
-     * 5. CONSTRUCCIÓN PARAMÉTRICA 3D DE CADA MUEBLE (Escala 1u = 1m)
+     * 5. CONSTRUCCIÓN PARAMÉTRICA 3D DE CADA MUEBLE
      *************************************************************************/
     function addBox(parent, w, h, d, x, y, z, mat) {
       const geo = new THREE.BoxGeometry(w, h, d);
@@ -968,7 +988,6 @@
       mesh.position.set(x, y, z);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
-      // Borde sutil para resaltar uniones y detalles
       const edges = new THREE.EdgesGeometry(geo);
       const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.22 }));
       mesh.add(line);
@@ -976,18 +995,17 @@
       return mesh;
     }
 
-    function addHingedDoor(parent, w, h, d, hingeX, y, z, openAngle, mat, hasHandle = false, handleSide = 'left') {
+    function addHingedDoor(parent, w, h, d, hingeX, y, z, openAngle, mat, hasHandle = false) {
       const pivot = new THREE.Group();
       pivot.position.set(hingeX, y, z);
-      const dir = openAngle > 0 ? -1 : 1; // offset direction from hinge
-      const gap = 0.008; // espacio realista entre puertas (8mm)
+      const dir = openAngle > 0 ? -1 : 1;
+      const gap = 0.008;
       const doorGeo = new THREE.BoxGeometry(w - gap, h - gap, d);
       const door = new THREE.Mesh(doorGeo, mat);
       door.position.set(dir * (w / 2), 0, 0);
       door.castShadow = true;
       door.receiveShadow = true;
 
-      // Contorno de canto para que las puertas y sus espacios resalten claramente
       const dEdges = new THREE.EdgesGeometry(doorGeo);
       const dLine = new THREE.LineSegments(dEdges, new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.42 }));
       door.add(dLine);
@@ -1007,8 +1025,7 @@
       const group = new THREE.Group();
       group.position.set(x, y, z);
       const t = 0.016;
-      const gap = 0.008; // separación visible entre cajones
-      // Front face
+      const gap = 0.008;
       const frontGeo = new THREE.BoxGeometry(w - gap, h - gap, t);
       const front = new THREE.Mesh(frontGeo, mat);
       front.position.set(0, 0, d / 2 - t / 2);
@@ -1017,7 +1034,6 @@
       const fLine = new THREE.LineSegments(fEdges, new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.45 }));
       front.add(fLine);
       group.add(front);
-      // Box sides
       const innerH = h * 0.72;
       const boxD = d * 0.85;
       addBox(group, t, innerH, boxD, -w / 2 + t, -h * 0.08, 0, drawerSideMat);
@@ -1085,26 +1101,23 @@
       const W = Math.max(0.3, item.width / 100);
       const H = Math.max(0.3, item.height / 100);
       const D = Math.max(0.25, item.depth / 100);
-      const t = 0.018; // board thickness (18mm MDP)
+      const t = 0.018;
       const baseH = item.hasWheels ? 0.05 : (item.type === 'mesa_tv' ? 0.05 : 0.04);
       const bodyH = H - baseH;
       const midY = baseH + bodyH / 2;
 
       if (item.type === 'mesa_tv') {
         addFeetOrWheels(furnitureGroup, W, D, !!item.hasWheels, baseH);
-        // Shell
         addBox(furnitureGroup, W, t, D, 0, baseH + t / 2, 0, mat);
         addBox(furnitureGroup, W, t, D, 0, H - t / 2, 0, mat);
         addBox(furnitureGroup, t, bodyH, D, -W / 2 + t / 2, midY, 0, mat);
         addBox(furnitureGroup, t, bodyH, D, W / 2 - t / 2, midY, 0, mat);
         addBox(furnitureGroup, W - t * 2, bodyH - t * 2, 0.008, 0, midY, -D / 2 + 0.004, backPanelMat);
 
-        // Dividers for 3 bays
         const bayW = (W - t * 4) / 3;
         addBox(furnitureGroup, t, bodyH - t * 2, D - 0.02, -bayW / 2 - t / 2, midY, -0.01, mat);
         addBox(furnitureGroup, t, bodyH - t * 2, D - 0.02, bayW / 2 + t / 2, midY, -0.01, mat);
 
-        // Center upper shelf
         const shelfY = baseH + bodyH * 0.72;
         addBox(furnitureGroup, bayW, t, D - 0.02, 0, shelfY, -0.01, mat);
 
@@ -1115,19 +1128,14 @@
           addHingedDoor(furnitureGroup, doorW, doorH, t, -bayW / 2, doorY, D / 2 - t / 2, -Math.PI * 0.55, mat, !!item.hasHandles);
           addHingedDoor(furnitureGroup, doorW, doorH, t, bayW / 2, doorY, D / 2 - t / 2, Math.PI * 0.55, mat, !!item.hasHandles);
         } else {
-          // Open shelves for 5519
           addBox(furnitureGroup, bayW, t, D - 0.02, -bayW - t, midY, -0.01, mat);
           addBox(furnitureGroup, bayW, t, D - 0.02, bayW + t, midY, -0.01, mat);
         }
       } else if (item.type === 'escritorio') {
-        // Desktop top
         addBox(furnitureGroup, W, t * 1.4, D, 0, H - t * 0.7, 0, mat);
-        // Left side panel
         addBox(furnitureGroup, t, H - t, D, -W / 2 + t / 2, (H - t) / 2, 0, mat);
-        // Modesty back panel
         addBox(furnitureGroup, W - t * 2, H * 0.5, t, 0, H * 0.65, -D / 2 + t / 2, mat);
 
-        // Right pedestal with drawers
         const pedW = Math.min(0.42, W * 0.35);
         const pedX = W / 2 - pedW / 2;
         addBox(furnitureGroup, t, H - t, D - 0.02, W / 2 - pedW, (H - t) / 2, -0.01, mat);
@@ -1156,18 +1164,16 @@
           addDrawer(furnitureGroup, W - t * 2.4, dH - 0.01, D - 0.03, 0, dy, 0, mat, true, i === 0 && item.hasLock);
         }
       } else {
-        // ARMARIO / CLOSET
         addFeetOrWheels(furnitureGroup, W, D, false, baseH);
-        // Outer shell
         addBox(furnitureGroup, W, t, D, 0, baseH + t / 2, 0, mat);
         addBox(furnitureGroup, W, t, D, 0, H - t / 2, 0, mat);
         addBox(furnitureGroup, t, bodyH, D, -W / 2 + t / 2, midY, 0, mat);
         addBox(furnitureGroup, t, bodyH, D, W / 2 - t / 2, midY, 0, mat);
         addBox(furnitureGroup, W - t * 2, bodyH - t * 2, 0.008, 0, midY, -D / 2 + 0.004, backPanelMat);
 
-        const isLarge = W >= 1.9; // AM 25423
+        const isLarge = W >= 1.9;
         const isAM20223 = (item.ref === 'AM20223' || item.ref === 'AM 20223');
-        const splitY = baseH + bodyH * 0.46; // horizontal division
+        const splitY = baseH + bodyH * 0.46;
         if (!isAM20223) {
           addBox(furnitureGroup, W - t * 2, t, D - 0.02, 0, splitY, -0.01, mat);
         }
@@ -1177,12 +1183,10 @@
         const upperY = splitY + t / 2 + upperH / 2;
         const lowerY = baseH + t + lowerH / 2;
 
-        // Vertical central divider (solo si NO es AM31023 ni AM20223, para no partir cajones ni colgadores)
         if (item.ref !== 'AM31023' && !isAM20223) {
           addBox(furnitureGroup, t, bodyH - t * 2, D - 0.02, 0, midY, -0.01, mat);
         }
 
-        // Hanging rods (chrome) - solo por defecto en modelos estándar o 4 columnas
         if (item.ref !== 'AM31023' && !isAM20223) {
           const rodY = H - 0.16;
           const rodL = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, W / 2 - t * 2.5, 12), metalMat);
@@ -1192,7 +1196,6 @@
           rodMeshes.push(rodL, rodR);
         }
 
-        // Lower shelves (solo en modelos que no son AM31023 ni AM20223)
         if (item.ref !== 'AM31023' && !isAM20223 && !isLarge) {
           const sL = addBox(furnitureGroup, W / 2 - t * 1.5, t, D - 0.04, -W / 4, lowerY + lowerH * 0.15, -0.01, backPanelMat);
           const sR = addBox(furnitureGroup, W / 2 - t * 1.5, t, D - 0.04, W / 4, lowerY + lowerH * 0.15, -0.01, backPanelMat);
@@ -1200,60 +1203,48 @@
         }
 
         if (isLarge) {
-          // 4 columns for AM 25423 (EXACTO A LA FOTO OFICIAL: 4 columnas inferiores de 56 cm)
           const colW = (W - t * 2) / 4;
-          // Divisores verticales en la zona inferior para separar las 4 columnas (izquierda, centro-izq, centro-der, derecha)
           addBox(furnitureGroup, t, lowerH, D - 0.02, -colW, lowerY, -0.01, mat);
           addBox(furnitureGroup, t, lowerH, D - 0.02, colW, lowerY, -0.01, mat);
 
-          // Entrepaños laterales inferiores (2 en columna izquierda y 2 en columna derecha -> 3 espacios cada una)
           const sL1 = addBox(furnitureGroup, colW - t, t, D - 0.04, -colW * 1.5, baseH + t + lowerH * 0.34, -0.01, backPanelMat);
           const sL2 = addBox(furnitureGroup, colW - t, t, D - 0.04, -colW * 1.5, baseH + t + lowerH * 0.67, -0.01, backPanelMat);
           const sR1 = addBox(furnitureGroup, colW - t, t, D - 0.04, colW * 1.5, baseH + t + lowerH * 0.34, -0.01, backPanelMat);
           const sR2 = addBox(furnitureGroup, colW - t, t, D - 0.04, colW * 1.5, baseH + t + lowerH * 0.67, -0.01, backPanelMat);
           shelfMeshes.push(sL1, sL2, sR1, sR2);
 
-          // 4 Upper Doors
           for (let i = 0; i < 4; i++) {
             const leftEdge = -W / 2 + t + i * colW;
             const hingeX = (i % 2 === 0) ? leftEdge : (leftEdge + colW);
             const openAngle = (i % 2 === 0) ? -Math.PI * 0.52 : Math.PI * 0.52;
             addHingedDoor(furnitureGroup, colW, upperH, t, hingeX, upperY, D / 2 - t / 2, openAngle, mat, false);
           }
-          // 2 Outer Lower Doors
           addHingedDoor(furnitureGroup, colW, lowerH, t, -W / 2 + t, lowerY, D / 2 - t / 2, -Math.PI * 0.52, mat, false);
           addHingedDoor(furnitureGroup, colW, lowerH, t, W / 2 - t, lowerY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
-          // 4 Central Drawers (2x2)
           const drH = lowerH * 0.28;
           addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, -colW / 2, splitY - drH / 2 - 0.01, 0, mat, false);
           addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, -colW / 2, splitY - drH * 1.5 - 0.02, 0, mat, false);
           addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, colW / 2, splitY - drH / 2 - 0.01, 0, mat, false);
           addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, colW / 2, splitY - drH * 1.5 - 0.02, 0, mat, false);
-          // 2 Repisas bajo los cajones centrales (techo de las puertas pequeñas inferiores)
           const underDrawerY = splitY - drH * 2 - 0.025;
           const sCL = addBox(furnitureGroup, colW - t, t, D - 0.04, -colW / 2, underDrawerY, -0.01, mat);
           const sCR = addBox(furnitureGroup, colW - t, t, D - 0.04, colW / 2, underDrawerY, -0.01, mat);
           shelfMeshes.push(sCL, sCR);
-          // 2 Lower Center Doors under drawers
           const smallDoorH = lowerH - drH * 2 - 0.03;
           const smallDoorY = baseH + t + smallDoorH / 2;
           addHingedDoor(furnitureGroup, colW, smallDoorH, t, -colW, smallDoorY, D / 2 - t / 2, -Math.PI * 0.5, mat, false);
           addHingedDoor(furnitureGroup, colW, smallDoorH, t, colW, smallDoorY, D / 2 - t / 2, Math.PI * 0.5, mat, false);
         } else if (item.ref === 'AM31023') {
-          // EXACTO AL PLANO E IMAGEN OFICIAL: 3 columnas de ~49 cm
           const colW = (W - t * 2) / 3;
-          const golaGap = 0.028; // ranura horizontal tipo jaladera entre sup e inf
+          const golaGap = 0.028;
           const exactUpperH = upperH - golaGap / 2;
           const exactLowerH = lowerH - golaGap / 2;
           const exactUpperY = splitY + golaGap / 2 + exactUpperH / 2;
           const exactLowerY = baseH + t + exactLowerH / 2;
 
-          // Divisor vertical derecho de altura completa (separa zona colgador doble de columna derecha)
           addBox(furnitureGroup, t, bodyH - t * 2, D - 0.02, colW / 2, midY, -0.01, mat);
-          // Divisor vertical izquierdo SOLO en la zona inferior (separa entrepaños izq. de los cajones centrales)
           addBox(furnitureGroup, t, lowerH, D - 0.02, -colW / 2, lowerY, -0.01, mat);
 
-          // Tubos colgadores reales: 1 ancho (2 columnas izq+centro) y 1 corto (columna derecha)
           const rodY = H - 0.16;
           const rodWide = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, colW * 2 - t * 1.8, 12), metalMat);
           rodWide.rotation.z = Math.PI / 2;
@@ -1264,28 +1255,23 @@
           furnitureGroup.add(rodWide, rodShort);
           rodMeshes.push(rodWide, rodShort);
 
-          // Entrepaños inferiores (2 en columna izquierda y 2 en columna derecha)
           const sL1 = addBox(furnitureGroup, colW - t, t, D - 0.04, -colW, baseH + t + lowerH * 0.34, -0.01, backPanelMat);
           const sL2 = addBox(furnitureGroup, colW - t, t, D - 0.04, -colW, baseH + t + lowerH * 0.67, -0.01, backPanelMat);
           const sR1 = addBox(furnitureGroup, colW - t, t, D - 0.04, colW, baseH + t + lowerH * 0.34, -0.01, backPanelMat);
           const sR2 = addBox(furnitureGroup, colW - t, t, D - 0.04, colW, baseH + t + lowerH * 0.67, -0.01, backPanelMat);
           shelfMeshes.push(sL1, sL2, sR1, sR2);
 
-          // 3 Puertas Superiores (Izquierda, Centro, Derecha)
           addHingedDoor(furnitureGroup, colW, exactUpperH, t, -W / 2 + t, exactUpperY, D / 2 - t / 2, -Math.PI * 0.52, mat, false);
           addHingedDoor(furnitureGroup, colW, exactUpperH, t, colW / 2, exactUpperY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
           addHingedDoor(furnitureGroup, colW, exactUpperH, t, W / 2 - t, exactUpperY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
 
-          // 2 Puertas Inferiores Laterales (Izquierda y Derecha)
           addHingedDoor(furnitureGroup, colW, exactLowerH, t, -W / 2 + t, exactLowerY, D / 2 - t / 2, -Math.PI * 0.52, mat, false);
           addHingedDoor(furnitureGroup, colW, exactLowerH, t, W / 2 - t, exactLowerY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
 
-          // 2 Cajones Centrales (sin divisor atravesándolos)
           const drH = exactLowerH * 0.25;
           addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, 0, splitY - golaGap / 2 - drH / 2 - 0.008, 0, mat, false);
           addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, 0, splitY - golaGap / 2 - drH * 1.5 - 0.018, 0, mat, false);
 
-          // Repisa y Puerta Pequeña Inferior Central (debajo de los 2 cajones)
           const underDrawerY = splitY - golaGap / 2 - drH * 2 - 0.025;
           const sC = addBox(furnitureGroup, colW - t, t, D - 0.04, 0, underDrawerY, -0.01, mat);
           shelfMeshes.push(sC);
@@ -1293,22 +1279,17 @@
           const smallDoorY = baseH + t + smallDoorH / 2;
           addHingedDoor(furnitureGroup, colW, smallDoorH, t, -colW / 2, smallDoorY, D / 2 - t / 2, -Math.PI * 0.5, mat, false);
         } else if (isAM20223) {
-          // EXACTO A LA IMAGEN OFICIAL: 3 puertas verticales + 2 cajones izq + zócalo
           const plinthH = 0.08;
           const usableH = H - plinthH - t;
           const leftW = (W - t * 2) * 0.64;
           const rightW = (W - t * 2) - leftW;
-          const doorGapV = 0.026; // ranura vertical entre puertas
+          const doorGapV = 0.026;
           const leftDoorW = (leftW - doorGapV) / 2;
 
-          // Zócalo frontal completo
           addBox(furnitureGroup, W - t * 2, plinthH, t, 0, plinthH / 2, D / 2 - t * 1.4, mat);
-
-          // Divisor vertical entre zona izquierda (colgador + cajones) y derecha (entrepaños)
           const splitX = -W / 2 + t + leftW;
           addBox(furnitureGroup, t, usableH, D - 0.02, splitX, plinthH + usableH / 2, -0.01, mat);
 
-          // 2 cajones inferiores izquierdos
           const drawerZoneH = usableH * 0.25;
           const drH = (drawerZoneH - 0.022) / 2;
           const drCenterX = -W / 2 + t + leftW / 2;
@@ -1317,11 +1298,9 @@
           addDrawer(furnitureGroup, leftW - 0.01, drH, D - 0.04, drCenterX, topDrY, 0, mat, false);
           addDrawer(furnitureGroup, leftW - 0.01, drH, D - 0.04, drCenterX, botDrY, 0, mat, false);
 
-          // Repisa horizontal justo encima de los cajones (base del colgador izquierdo)
           const leftShelfY = plinthH + drawerZoneH + 0.008;
           addBox(furnitureGroup, leftW - t, t, D - 0.02, drCenterX, leftShelfY, -0.01, mat);
 
-          // 1 Tubo colgador único en la zona izquierda (despejado de arriba hasta los cajones)
           const rodY = H - 0.16;
           const rodLeft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, leftW - t * 1.8, 12), metalMat);
           rodLeft.rotation.z = Math.PI / 2;
@@ -1329,7 +1308,6 @@
           furnitureGroup.add(rodLeft);
           rodMeshes.push(rodLeft);
 
-          // 3 Entrepaños en la columna angosta derecha (4 compartimentos iguales)
           const rightCenterX = splitX + t / 2 + (rightW - t / 2) / 2;
           for (let i = 1; i <= 3; i++) {
             const sy = plinthH + (usableH * i) / 4;
@@ -1337,23 +1315,18 @@
             shelfMeshes.push(sR);
           }
 
-          // 2 puertas superiores izquierdas (sobre los cajones)
           const upperLeftH = usableH - drawerZoneH - 0.012;
           const upperLeftY = plinthH + drawerZoneH + 0.012 + upperLeftH / 2;
           addHingedDoor(furnitureGroup, leftDoorW, upperLeftH, t, -W / 2 + t, upperLeftY, D / 2 - t / 2, -Math.PI * 0.52, mat, false);
           addHingedDoor(furnitureGroup, leftDoorW, upperLeftH, t, splitX - 0.006, upperLeftY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
 
-          // 1 puerta larga vertical derecha
           const rightDoorH = usableH;
           const rightDoorY = plinthH + rightDoorH / 2;
           addHingedDoor(furnitureGroup, rightW - 0.012, rightDoorH, t, W / 2 - t, rightDoorY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
         } else {
-          // Standard 2-column Armario / Closet
           const colW = (W - t * 2) / 2;
-          // 2 Upper Doors
           addHingedDoor(furnitureGroup, colW, upperH, t, -W / 2 + t, upperY, D / 2 - t / 2, -Math.PI * 0.52, mat, false);
           addHingedDoor(furnitureGroup, colW, upperH, t, W / 2 - t, upperY, D / 2 - t / 2, Math.PI * 0.52, mat, false);
-          // 2 Lower Doors or Drawers
           if (item.drawers >= 2) {
             const drH = lowerH * 0.28;
             addDrawer(furnitureGroup, colW - 0.01, drH, D - 0.04, -colW / 2, splitY - drH / 2 - 0.01, 0, mat, false);
@@ -1366,7 +1339,6 @@
         }
       }
 
-      // Dimension anchors (ubicadas por fuera del mueble para NO tapar el armario)
       const sidePad = Math.max(0.52, W * 0.36);
       dimAnchors = [
         { pos: new THREE.Vector3(0, H + 0.24, 0), text: `Ancho total: ${item.width} cm` },
@@ -1397,17 +1369,14 @@
 
       scene.add(furnitureGroup);
 
-      // Apply layer visibility and room validator guide
       applyLayerVisibility();
       if (roomActive) updateRoomGuide3D(item);
 
-      // Adjust camera target smoothly
       controls.target.set(0, H * 0.48, 0);
       const dist = Math.max(W, H) * 1.75 + 0.6;
       camera.position.set(dist * 0.68, H * 0.72 + 0.4, dist * 0.9);
       controls.update();
 
-      // Apply current door/drawer state
       doorsOpen = false;
       drawersOpen = false;
       updateControlButtons();
@@ -1423,6 +1392,7 @@
       layer.innerHTML = '';
       const container = document.getElementById('viewer-container');
       const rect = container.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
 
       dimAnchors.forEach(a => {
         const v = a.pos.clone().project(camera);
@@ -1441,14 +1411,12 @@
     function animate() {
       requestAnimationFrame(animate);
 
-      // Animate Doors
       animatedDoors.forEach(d => {
         const target = doorsOpen ? d.targetAngle : 0;
         d.currentAngle += (target - d.currentAngle) * 0.1;
         d.pivot.rotation.y = d.currentAngle;
       });
 
-      // Animate Drawers
       animatedDrawers.forEach(dr => {
         const target = drawersOpen ? dr.pullDist : 0;
         dr.currentOffset += (target - dr.currentOffset) * 0.1;
@@ -1465,27 +1433,15 @@
     /*************************************************************************
      * 6. CONTROLES DEL VISOR 3D
      *************************************************************************/
-    function toggleDoors() {
-      doorsOpen = !doorsOpen;
-      updateControlButtons();
-    }
-    function toggleDrawers() {
-      drawersOpen = !drawersOpen;
-      updateControlButtons();
-    }
-    function toggleDimensions() {
-      showDimensions = !showDimensions;
-      updateControlButtons();
-    }
+    function toggleDoors() { doorsOpen = !doorsOpen; updateControlButtons(); }
+    function toggleDrawers() { drawersOpen = !drawersOpen; updateControlButtons(); }
+    function toggleDimensions() { showDimensions = !showDimensions; updateControlButtons(); }
     function toggleHumanScale() {
       showHuman = !showHuman;
       if (humanGroup) humanGroup.visible = showHuman;
       updateControlButtons();
     }
-    function toggleAutoRotate() {
-      autoRotate = !autoRotate;
-      updateControlButtons();
-    }
+    function toggleAutoRotate() { autoRotate = !autoRotate; updateControlButtons(); }
     function toggleXRay() {
       xRayMode = !xRayMode;
       const item = catalog.find(i => i.id === selectedId);
@@ -1503,17 +1459,12 @@
       rodMeshes.forEach(r => { r.visible = showR; });
     }
     function updateRoomGuide3D(item) {
-      if (roomGroup) {
-        scene.remove(roomGroup);
-        roomGroup = null;
-      }
+      if (roomGroup) { scene.remove(roomGroup); roomGroup = null; }
       if (!roomActive || !item) return;
 
       const fits = item.width <= roomW && item.height <= roomH && item.depth <= roomD;
       const color = fits ? 0x10b981 : 0xef4444;
-      const rw = roomW / 100;
-      const rh = roomH / 100;
-      const rd = roomD / 100;
+      const rw = roomW / 100, rh = roomH / 100, rd = roomD / 100;
 
       roomGroup = new THREE.Group();
       const boxGeo = new THREE.BoxGeometry(rw, rh, rd);
@@ -1536,16 +1487,12 @@
       roomD = Number(document.getElementById('room-d')?.value) || 65;
       roomActive = document.getElementById('room-toggle')?.checked ?? false;
       const item = catalog.find(i => i.id === selectedId);
-      if (item) {
-        updateRoomGuide3D(item);
-        renderSpecsPanel(item);
-      }
+      if (item) { updateRoomGuide3D(item); renderSpecsPanel(item); }
     }
     function setCameraView(mode) {
       const item = catalog.find(i => i.id === selectedId);
       if (!item) return;
-      const W = item.width / 100;
-      const H = item.height / 100;
+      const W = item.width / 100, H = item.height / 100;
       const dist = Math.max(W, H) * 1.65 + 0.5;
       controls.target.set(0, H * 0.48, 0);
       if (mode === 'front') camera.position.set(0, H * 0.55, dist);
@@ -1566,9 +1513,9 @@
     }
     function updateControlButtons() {
       const btnD = document.getElementById('btn-doors');
-      btnD.innerHTML = `<i class="fa-solid ${doorsOpen ? 'fa-door-closed' : 'fa-door-open'}"></i> <span>${doorsOpen ? 'Cerrar Puertas' : 'Puertas'}</span>`;
+      btnD.innerHTML = `<i class="fa-solid ${doorsOpen ? 'fa-door-closed' : 'fa-door-open'}"></i> <span>${doorsOpen ? 'Cerrar' : 'Puertas'}</span>`;
       const btnDr = document.getElementById('btn-drawers');
-      btnDr.innerHTML = `<i class="fa-solid ${drawersOpen ? 'fa-box' : 'fa-box-open'}"></i> <span>${drawersOpen ? 'Cerrar Cajones' : 'Cajones'}</span>`;
+      btnDr.innerHTML = `<i class="fa-solid ${drawersOpen ? 'fa-box' : 'fa-box-open'}"></i> <span>${drawersOpen ? 'Cerrar' : 'Cajones'}</span>`;
       document.getElementById('btn-dimensions').classList.toggle('bg-ceveco-blue', showDimensions);
       document.getElementById('btn-dimensions').classList.toggle('text-white', showDimensions);
       document.getElementById('btn-human').classList.toggle('bg-ceveco-blue', showHuman);
@@ -1581,9 +1528,9 @@
         btnX.classList.toggle('text-white', xRayMode);
       }
     }
+
     function renderSpecsPanel(item) {
       const panel = document.getElementById('specs-panel');
-
       const diffW = (roomW - item.width).toFixed(1);
       const diffH = (roomH - item.height).toFixed(1);
       const diffD = (roomD - item.depth).toFixed(1);
@@ -1665,7 +1612,6 @@
             </table>
           </div>
 
-          <!-- Tabla de Financiación sobre Precio Desarmado de Contado -->
           <div class="bg-white border border-blue-200 rounded-lg overflow-hidden">
             <div class="bg-ceveco-blue text-white px-2.5 py-1.5 flex items-center justify-between text-[10px] font-bold">
               <span><i class="fa-solid fa-calculator mr-1"></i> Tabla de Financiación (Contado Desarmado)</span>
@@ -1726,10 +1672,8 @@
         </div>
 
         ${imgHTML}
-
         ${quoteHTML}
 
-        <!-- Grid de Medidas Generales -->
         <div class="grid grid-cols-2 gap-2">
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-center">
             <div class="text-[10px] font-bold uppercase text-slate-400">Altura</div>
@@ -1751,7 +1695,6 @@
 
         ${partsHTML}
 
-        <!-- Validador de Espacio en Habitación 3D -->
         <div class="border ${roomActive ? (roomFits ? 'border-emerald-300 bg-emerald-50/70' : 'border-rose-300 bg-rose-50/70') : 'border-slate-200 bg-slate-50'} rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
@@ -1784,7 +1727,6 @@
           </div>` : ''}
         </div>
 
-        <!-- Detalles Técnicos -->
         <div class="border border-slate-200 rounded-xl overflow-hidden text-xs">
           <div class="bg-slate-100 px-3 py-1.5 font-bold text-slate-700">Características Técnicas</div>
           <div class="divide-y divide-slate-100">
@@ -1805,6 +1747,12 @@
         <button onclick="shareWhatsApp('${item.id}')"
           class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-2">
           <i class="fa-brands fa-whatsapp text-base"></i> Compartir ficha técnica por WhatsApp
+        </button>
+
+        <button onclick="deleteFurniture('${item.id}')"
+          class="w-full py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] rounded-xl transition flex items-center justify-center gap-1.5"
+          title="Exclusivo del propietario con clave">
+          <i class="fa-solid fa-trash-can"></i> Eliminar producto (Solo Propietario)
         </button>
 
         <p class="text-[10px] text-slate-400 italic text-center">
@@ -1939,6 +1887,11 @@
       renderCatalogList();
       renderSpecsPanel(item);
       buildFurniture3D(item);
+
+      // En celular, al elegir un producto del catálogo cambia automáticamente al Visor 3D
+      if (window.innerWidth < 1024) {
+        setMobileTab('viewer');
+      }
     }
 
     /*************************************************************************
@@ -1973,41 +1926,12 @@
         isAdminUnlocked = true;
         const action = pendingAuthAction;
         closePinModal();
-        showToast('Acceso de administrador concedido');
+        showToast('Acceso de propietario concedido');
         if (typeof action === 'function') action();
       } else {
         err.textContent = 'Clave incorrecta. Intenta nuevamente.';
         err.classList.remove('hidden');
       }
-    }
-
-    function promptChangePin() {
-      const current = document.getElementById('admin-new-pin-box');
-      if (current) {
-        current.classList.toggle('hidden');
-        return;
-      }
-      const container = document.getElementById('furniture-form').parentElement;
-      const box = document.createElement('div');
-      box.id = 'admin-new-pin-box';
-      box.className = 'bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-wrap items-center gap-2';
-      box.innerHTML = `
-        <span class="text-xs font-bold text-amber-900"><i class="fa-solid fa-key mr-1"></i> Nueva clave de administrador:</span>
-        <input id="new-pin-value" type="password" placeholder="Mínimo 4 caracteres" class="px-3 py-1 text-xs bg-white border border-amber-300 rounded-lg" />
-        <button type="button" onclick="saveNewPin()" class="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg">Guardar Clave</button>
-      `;
-      container.insertBefore(box, container.children[1]);
-    }
-
-    function saveNewPin() {
-      const val = (document.getElementById('new-pin-value')?.value || '').trim();
-      if (val.length < 4) {
-        showToast('La clave debe tener al menos 4 caracteres', 'warning');
-        return;
-      }
-      localStorage.setItem(ADMIN_PIN_KEY, val);
-      document.getElementById('admin-new-pin-box')?.classList.add('hidden');
-      showToast('Clave de administrador actualizada');
     }
 
     function openAdminModal() {
@@ -2032,7 +1956,7 @@
           <td class="px-3 py-2 text-slate-500">${item.category}</td>
           <td class="px-3 py-2 text-right space-x-1 whitespace-nowrap">
             <button onclick="editFurniture('${item.id}')" class="px-2 py-1 text-[11px] font-semibold bg-blue-50 text-ceveco-blue rounded hover:bg-blue-100"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteFurniture('${item.id}')" class="px-2 py-1 text-[11px] font-semibold bg-rose-50 text-rose-600 rounded hover:bg-rose-100"><i class="fa-solid fa-trash"></i></button>
+            <button onclick="deleteFurniture('${item.id}')" class="px-2 py-1 text-[11px] font-semibold bg-rose-50 text-rose-600 rounded hover:bg-rose-100" title="Eliminar (Solo propietario)"><i class="fa-solid fa-trash"></i></button>
           </td>
         </tr>
       `).join('');
@@ -2115,16 +2039,22 @@
     }
 
     function deleteFurniture(id) {
-      if (catalog.length <= 1) {
-        showToast('El catálogo debe conservar al menos una referencia.', 'warning');
-        return;
-      }
-      catalog = catalog.filter(i => i.id !== id);
-      persistCatalog();
-      renderAdminTable();
-      if (selectedId === id && catalog.length > 0) selectItem(catalog[0].id);
-      else renderCatalogList();
-      showToast('Referencia eliminada');
+      requireAdminAuth(() => {
+        if (catalog.length <= 1) {
+          showToast('El catálogo debe conservar al menos una referencia.', 'warning');
+          return;
+        }
+        const target = catalog.find(i => i.id === id);
+        const label = target ? `${target.name} (REF ${target.ref})` : 'esta referencia';
+        if (!confirm(`¿Seguro que deseas eliminar ${label}? Esta acción solo puede hacerla el propietario.`)) return;
+
+        catalog = catalog.filter(i => i.id !== id);
+        persistCatalog();
+        renderAdminTable();
+        if (selectedId === id && catalog.length > 0) selectItem(catalog[0].id);
+        else renderCatalogList();
+        showToast('Producto eliminado por el propietario');
+      });
     }
 
     function persistCatalog() {
@@ -2295,7 +2225,6 @@
     }
 
     window.onload = () => {
-      // Load Catalog
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         catalog = (Array.isArray(saved) && saved.length > 0) ? saved : [...DEFAULT_CATALOG];
@@ -2303,11 +2232,9 @@
         catalog = [...DEFAULT_CATALOG];
       }
 
-      // Load Logo
       const savedLogo = localStorage.getItem(LOGO_KEY);
       if (savedLogo) applyCustomLogo(savedLogo);
 
-      // Search & Category listeners
       document.getElementById('search-input').addEventListener('input', renderCatalogList);
       document.querySelectorAll('.cat-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2320,13 +2247,11 @@
         });
       });
 
-      // Init 3D Viewer and select first item
       init3D();
-      showDimensions = true; // Mostrar cotas de medidas por defecto
+      showDimensions = true;
       renderCatalogList();
       if (catalog.length > 0) selectItem(catalog[0].id);
 
-      // Load Firebase config if saved
       const savedFb = localStorage.getItem(FB_CONFIG_KEY);
       if (savedFb) {
         document.getElementById('fb-config-input').value = savedFb;
