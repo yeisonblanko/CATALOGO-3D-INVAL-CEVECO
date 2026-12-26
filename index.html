@@ -1609,20 +1609,24 @@
       const saldoFinanciar = Math.max(0, contadoDesc - cuotaInicial);
 
       const FINANCE_FACTORS = [
-        { meses: 6, factor: 0.1930 },
-        { meses: 9, factor: 0.1380 },
-        { meses: 12, factor: 0.1110 },
-        { meses: 15, factor: 0.0950 },
-        { meses: 18, factor: 0.0840 },
-        { meses: 24, factor: 0.0710 }
+        { meses: 3, factor: 354 },
+        { meses: 4, factor: 269 },
+        { meses: 5, factor: 218 },
+        { meses: 6, factor: 185 },
+        { meses: 7, factor: 161 },
+        { meses: 8, factor: 142 },
+        { meses: 9, factor: 128 },
+        { meses: 10, factor: 117 },
+        { meses: 11, factor: 108 },
+        { meses: 12, factor: 101 }
       ];
 
       const financeRowsHTML = FINANCE_FACTORS.map(f => {
-        const cuota = roundUp1000(saldoFinanciar * f.factor);
+        const cuota = roundUp1000((saldoFinanciar * f.factor) / 1000);
         return `
           <tr class="border-t border-slate-100 hover:bg-blue-50/40">
-            <td class="px-2 py-1.5 font-bold text-slate-700">${f.meses} meses</td>
-            <td class="px-2 py-1.5 text-center text-[10px] text-slate-400">${f.factor.toFixed(4)}</td>
+            <td class="px-2 py-1.5 font-bold text-slate-700">${f.meses}</td>
+            <td class="px-2 py-1.5 text-center text-[10px] text-slate-500 font-semibold">${f.factor}</td>
             <td class="px-2 py-1.5 text-right font-extrabold text-ceveco-blue">${formatCOP(cuota)}</td>
           </tr>
         `;
@@ -1680,7 +1684,7 @@
             <table class="w-full text-[11px]">
               <thead class="bg-slate-50 text-slate-600 font-bold text-[10px]">
                 <tr>
-                  <th class="px-2 py-1 text-left">Plazo</th>
+                  <th class="px-2 py-1 text-left">Cuotas</th>
                   <th class="px-2 py-1 text-center">Factor</th>
                   <th class="px-2 py-1 text-right">Cuota Mensual</th>
                 </tr>
