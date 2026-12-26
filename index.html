@@ -1602,33 +1602,97 @@
 
       const basePrice = Number(item.price) || 0;
       const promoPrice = Number(item.promoPrice) || 0;
-      const contadoDesc = Math.round(basePrice * 0.95);
-      const promoDesc = Math.round(promoPrice * 0.95);
+      const contadoDesc = roundUp1000(basePrice * 0.95);
+      const promoDesc = roundUp1000(promoPrice * 0.95);
+      const credicontadoCuota = roundUp1000(contadoDesc / 3);
+      const cuotaInicial = roundUp1000(contadoDesc * 0.20);
+      const saldoFinanciar = Math.max(0, contadoDesc - cuotaInicial);
+
+      const FINANCE_FACTORS = [
+        { meses: 6, factor: 0.1930 },
+        { meses: 9, factor: 0.1380 },
+        { meses: 12, factor: 0.1110 },
+        { meses: 15, factor: 0.0950 },
+        { meses: 18, factor: 0.0840 },
+        { meses: 24, factor: 0.0710 }
+      ];
+
+      const financeRowsHTML = FINANCE_FACTORS.map(f => {
+        const cuota = roundUp1000(saldoFinanciar * f.factor);
+        return `
+          <tr class="border-t border-slate-100 hover:bg-blue-50/40">
+            <td class="px-2 py-1.5 font-bold text-slate-700">${f.meses} meses</td>
+            <td class="px-2 py-1.5 text-center text-[10px] text-slate-400">${f.factor.toFixed(4)}</td>
+            <td class="px-2 py-1.5 text-right font-extrabold text-ceveco-blue">${formatCOP(cuota)}</td>
+          </tr>
+        `;
+      }).join('');
 
       const quoteHTML = (basePrice > 0 || promoPrice > 0) ? `
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2.5">
           <div class="flex items-center justify-between">
             <h4 class="text-[11px] font-extrabold uppercase text-emerald-800 flex items-center gap-1.5">
-              <i class="fa-solid fa-file-invoice-dollar"></i> Cotización Oficial
+              <i class="fa-solid fa-file-invoice-dollar"></i> Cotización Oficial (PDF)
             </h4>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">-5% Desarmado</span>
           </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            ${basePrice > 0 ? `
-            <div class="bg-white border border-emerald-100 rounded-lg p-2">
-              <div class="text-[10px] font-bold uppercase text-slate-400">Contado</div>
-              <div class="text-xs font-semibold text-slate-500 line-through">${formatCOP(basePrice)}</div>
-              <div class="text-sm font-extrabold text-ceveco-blue">${formatCOP(contadoDesc)}</div>
-            </div>` : ''}
-            ${promoPrice > 0 ? `
-            <div class="bg-white border border-amber-200 rounded-lg p-2">
-              <div class="text-[10px] font-bold uppercase text-amber-600">Promoción</div>
-              <div class="text-xs font-semibold text-slate-500 line-through">${formatCOP(promoPrice)}</div>
-              <div class="text-sm font-extrabold text-emerald-700">${formatCOP(promoDesc)}</div>
-            </div>` : ''}
+
+          <div class="overflow-hidden rounded-lg border border-emerald-200 bg-white">
+            <table class="w-full text-[11px]">
+              <thead class="bg-emerald-100/70 text-emerald-900 font-bold">
+                <tr>
+                  <th class="px-2 py-1.5 text-left">Concepto</th>
+                  <th class="px-2 py-1.5 text-right">Contado</th>
+                  ${promoPrice > 0 ? `<th class="px-2 py-1.5 text-right">Promoción</th>` : ''}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="px-2 py-1.5 text-slate-600 font-medium">Valor Lista</td>
+                  <td class="px-2 py-1.5 text-right font-semibold text-slate-500 line-through">${formatCOP(basePrice)}</td>
+                  ${promoPrice > 0 ? `<td class="px-2 py-1.5 text-right font-semibold text-slate-500 line-through">${formatCOP(promoPrice)}</td>` : ''}
+                </tr>
+                <tr class="bg-emerald-50/40">
+                  <td class="px-2 py-1.5 font-extrabold text-emerald-900">Precio Desarmado (-5%)</td>
+                  <td class="px-2 py-1.5 text-right font-extrabold text-ceveco-blue">${formatCOP(contadoDesc)}</td>
+                  ${promoPrice > 0 ? `<td class="px-2 py-1.5 text-right font-extrabold text-emerald-700">${formatCOP(promoDesc)}</td>` : ''}
+                </tr>
+              </tbody>
+            </table>
           </div>
+
+          <!-- Tabla de Financiación sobre Precio Desarmado de Contado -->
+          <div class="bg-white border border-blue-200 rounded-lg overflow-hidden">
+            <div class="bg-ceveco-blue text-white px-2.5 py-1.5 flex items-center justify-between text-[10px] font-bold">
+              <span><i class="fa-solid fa-calculator mr-1"></i> Tabla de Financiación (Contado Desarmado)</span>
+              <span class="text-amber-300">Base: ${formatCOP(contadoDesc)}</span>
+            </div>
+            <div class="p-2 grid grid-cols-2 gap-1.5 bg-blue-50/50 border-b border-blue-100 text-[10px]">
+              <div class="bg-white rounded p-1.5 border border-blue-100">
+                <div class="text-slate-500 font-semibold">Credicontado (÷ 3)</div>
+                <div class="text-xs font-extrabold text-ceveco-blue">${formatCOP(credicontadoCuota)}</div>
+              </div>
+              <div class="bg-white rounded p-1.5 border border-blue-100">
+                <div class="text-slate-500 font-semibold">Cuota Inicial (20%)</div>
+                <div class="text-xs font-extrabold text-emerald-700">${formatCOP(cuotaInicial)}</div>
+              </div>
+            </div>
+            <table class="w-full text-[11px]">
+              <thead class="bg-slate-50 text-slate-600 font-bold text-[10px]">
+                <tr>
+                  <th class="px-2 py-1 text-left">Plazo</th>
+                  <th class="px-2 py-1 text-center">Factor</th>
+                  <th class="px-2 py-1 text-right">Cuota Mensual</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${financeRowsHTML}
+              </tbody>
+            </table>
+          </div>
+
           <p class="text-[10px] text-emerald-800 font-medium leading-tight">
-            <i class="fa-solid fa-circle-info mr-1"></i> Los muebles solo se venden desarmados (RTA); ya incluye el descuento del 5%.
+            <i class="fa-solid fa-circle-info mr-1"></i> Los muebles solo se venden desarmados (RTA); valores redondeados a la siguiente unidad de $1.000 hacia arriba.
           </p>
         </div>
       ` : '';
@@ -1753,14 +1817,26 @@
         `Catálogo 3D Muebles INVAL\n\n` +
         `🛋️ *${item.name}* (REF: ${item.ref})\n`;
       if (item.price || item.promoPrice) {
+        const contadoDesarmado = roundUp1000((Number(item.price) || 0) * 0.95);
+        const promoDesarmado = item.promoPrice ? roundUp1000(Number(item.promoPrice) * 0.95) : 0;
+        const credi3 = roundUp1000(contadoDesarmado / 3);
+        const inicial = roundUp1000(contadoDesarmado * 0.20);
+        const saldo = Math.max(0, contadoDesarmado - inicial);
+
         msg += `\n*Cotización (Lista Julio 17 de 2026):*\n`;
         if (item.price) {
-          msg += `• Contado: ${formatCOP(item.price)} → *Con 5% dto: ${formatCOP(Math.round(item.price * 0.95))}*\n`;
+          msg += `• Valor Contado: ${formatCOP(item.price)}\n`;
+          msg += `• *Precio Desarmado (-5%): ${formatCOP(contadoDesarmado)}*\n`;
         }
         if (item.promoPrice) {
-          msg += `• Promoción: ${formatCOP(item.promoPrice)} → *Con 5% dto: ${formatCOP(Math.round(item.promoPrice * 0.95))}*\n`;
+          msg += `• Valor Promoción: ${formatCOP(item.promoPrice)}\n`;
+          msg += `• *Promoción Desarmado (-5%): ${formatCOP(promoDesarmado)}*\n`;
         }
-        msg += `_(Los muebles solo se venden desarmados - RTA)_\n\n`;
+        msg += `\n*Financiación (Base Contado Desarmado):*\n`;
+        msg += `• Credicontado (3 cuotas): ${formatCOP(credi3)}\n`;
+        msg += `• Cuota Inicial (20%): ${formatCOP(inicial)}\n`;
+        msg += `• Saldo a financiar: ${formatCOP(saldo)}\n`;
+        msg += `_(Valores redondeados a la siguiente unidad de $1.000 hacia arriba)_\n\n`;
       }
       msg += `📏 Medidas totales: Alto ${item.height} cm × Ancho ${item.width} cm × Fondo ${item.depth} cm\n` +
         `⚖️ Peso armado: ${item.weight} kg\n` +
@@ -1777,9 +1853,12 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    /*************************************************************************
-     * 7. RENDERIZADO DE CATÁLOGO, SELECCIÓN Y FORMATEO
-     *************************************************************************/
+    function roundUp1000(val) {
+      const n = Number(val) || 0;
+      if (n <= 0) return 0;
+      return Math.ceil(n / 1000) * 1000;
+    }
+
     function formatCOP(val) {
       return new Intl.NumberFormat('es-CO', {
         style: 'currency',
